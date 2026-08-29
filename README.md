@@ -10,6 +10,8 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://python.org)
 [![Работает офлайн](https://img.shields.io/badge/интернет-не%20нужен-2ecc71)](#приватность)
 
+**Язык:** **Русский** · [English](README.en.md)
+
 ---
 
 ## Зачем это нужно
@@ -223,36 +225,24 @@ desktop.py     — запуск окна
 
 Нашли ошибку или хотите инструмент, которого нет — открывайте [issue](https://github.com/theamir29/pdf-master/issues) или присылайте pull request. Подробности в [CONTRIBUTING.md](CONTRIBUTING.md).
 
+Что пригодилось бы в первую очередь:
+
+- Перевод интерфейса на английский и другие языки
+- Пакетная обработка целой папки
+- Сжатие до заданного размера («уложись в 5 МБ»)
+- Заполнение форм PDF
+- Готовые установщики (.dmg и .exe)
+
 ## Лицензия
 
 [MIT](LICENSE) — делайте что хотите, только сохраните упоминание авторства.
 
 ---
 
-<details>
-<summary><b>English summary</b></summary>
+### In English
 
-### PDF Master — offline iLovePDF alternative for macOS and Windows
+**PDF Master** is a free, open-source desktop PDF toolkit with **30 tools** — merge, split, compress, OCR, convert to and from Word/Excel/PowerPoint/JPG/Markdown, watermark, page numbers, crop, edit, sign, AES-256 password protection, true redaction and document comparison. Everything runs locally: no uploads, no subscription, no limits, no internet connection required.
 
-A free, open-source desktop PDF toolkit with **30 tools**: merge, split, compress, OCR, convert to and from Word/Excel/PowerPoint/JPG/Markdown, watermark, page numbers, crop, edit, sign, AES-256 password protection, true redaction, and document comparison.
+**→ [Full documentation in English](README.en.md)**
 
-**Everything runs locally on your machine.** No uploads to third-party servers, no subscription, no file-size limits, no internet connection required. Unlike online services (iLovePDF, Smallpdf, PDF24), your contracts, passports, and medical records never leave your computer.
-
-**Key feature:** every tool shows a **live preview of the result** before you commit — settings on the left, the actual output on the right, with a Before/After toggle.
-
-**Install on macOS:**
-```bash
-git clone https://github.com/theamir29/pdf-master.git && cd pdf-master && bash scripts/install_macos.sh
-```
-
-**Install on Windows:**
-```powershell
-git clone https://github.com/theamir29/pdf-master.git; cd pdf-master
-powershell -ExecutionPolicy Bypass -File scripts\install_windows.ps1
-```
-
-Built with Python, FastAPI, PyMuPDF, pikepdf, Ghostscript, Tesseract and LibreOffice. The interface is currently in Russian — translations are welcome.
-
-**Keywords:** ilovepdf alternative, smallpdf alternative, adobe acrobat alternative, offline pdf editor, free pdf tools, pdf merge split compress, pdf ocr russian, pdf to word converter, local pdf toolkit, privacy-friendly pdf software, open source pdf app, macos pdf app, windows pdf app, no subscription pdf editor.
-
-</details>
+**Keywords:** ilovepdf alternative, smallpdf alternative, adobe acrobat alternative, pdf24 alternative, offline pdf editor, free pdf tools, open source pdf software, pdf merge split compress, pdf ocr russian, pdf to word converter, pdf to markdown, local pdf toolkit, privacy-friendly pdf app, no subscription pdf editor, macos pdf app, windows pdf app, redact pdf permanently, aes-256 pdf encryption.
