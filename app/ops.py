@@ -17,7 +17,8 @@ import pymupdf
 import pikepdf
 from PIL import Image, ImageChops, ImageDraw
 
-from . import config, env
+from . import config, env, i18n
+from .i18n import Err, t
 
 try:
     import pillow_heif
@@ -26,20 +27,18 @@ except ImportError:
     pass
 
 
-def _require(path: str | None, name: str, hint: str) -> str:
+def _require(path: str | None, name: str, hint_key: str) -> str:
     if not path:
-        raise ValueError(f"Не найден {name}. {hint}")
+        raise Err("err.engine_missing", name=name, hint=t(hint_key))
     return path
 
 
 def _gs() -> str:
-    return _require(env.ghostscript(), "Ghostscript",
-                    "Установите его — команда указана в Настройках → Компоненты.")
+    return _require(env.ghostscript(), "Ghostscript", "hint.ghostscript")
 
 
 def _soffice() -> str:
-    return _require(env.soffice(), "LibreOffice",
-                    "Он нужен для конвертации Office-файлов. См. Настройки → Компоненты.")
+    return _require(env.soffice(), "LibreOffice", "hint.libreoffice")
 
 
 def _run(cmd: list[str], timeout: int = 1800, check: bool = True):
@@ -70,16 +69,16 @@ def parse_ranges(spec: str, n_pages: int) -> list[int]:
     spec = (spec or "").strip()
     if not spec:
         return list(range(n_pages))
-    for part in spec.split(","):
-        part = part.strip()
-        if not part:
+    for chunk in spec.split(","):
+        chunk = chunk.strip()
+        if not chunk:
             continue
-        m = re.match(r"^(\d*)\s*-\s*(\d*)$", part)
+        m = re.match(r"^(\d*)\s*-\s*(\d*)$", chunk)
         if m:
             a = int(m.group(1)) if m.group(1) else 1
             b = int(m.group(2)) if m.group(2) else n_pages
-        elif part.isdigit():
-            a = b = int(part)
+        elif chunk.isdigit():
+            a = b = int(chunk)
         else:
             continue
         for p in range(max(1, a), min(n_pages, b) + 1):
@@ -95,7 +94,7 @@ def merge(files: list[Path], opt: dict) -> list[Path]:
     for f in files:
         with pymupdf.open(str(f)) as src:
             out_doc.insert_pdf(src)
-    name = opt.get("filename") or "объединено.pdf"
+    name = opt.get("filename") or i18n.part("merged_file")
     return [_save(out_doc, _out(name))]
 
 
@@ -114,21 +113,21 @@ def split(files: list[Path], opt: dict) -> list[Path]:
             d = pymupdf.open()
             d.insert_pdf(src, from_page=a, to_page=b)
             label = f"{a + 1}" if a == b else f"{a + 1}-{b + 1}"
-            outs.append(_save(d, _out(f"{stem}_стр_{label}.pdf")))
+            outs.append(_save(d, _out(f"{stem}_{i18n.part('page')}_{label}.pdf")))
     elif mode == "extract":
         pages = parse_ranges(opt.get("pages", ""), n)
         d = pymupdf.open()
         for p in pages:
             d.insert_pdf(src, from_page=p, to_page=p)
-        outs.append(_save(d, _out(f"{stem}_извлечено.pdf")))
+        outs.append(_save(d, _out(f"{stem}_{i18n.part('extracted')}.pdf")))
     else:  # ranges: каждый диапазон -> отдельный файл
         spec = opt.get("pages", "") or f"1-{n}"
-        for i, part in enumerate([s.strip() for s in spec.split(",") if s.strip()], 1):
-            pages = parse_ranges(part, n)
+        for i, chunk in enumerate([s.strip() for s in spec.split(",") if s.strip()], 1):
+            pages = parse_ranges(chunk, n)
             d = pymupdf.open()
             for p in pages:
                 d.insert_pdf(src, from_page=p, to_page=p)
-            outs.append(_save(d, _out(f"{stem}_часть_{i}.pdf")))
+            outs.append(_save(d, _out(f"{stem}_{i18n.part('part')}_{i}.pdf")))
     src.close()
 
     if opt.get("merge_after") and len(outs) > 1:
@@ -137,10 +136,10 @@ def split(files: list[Path], opt: dict) -> list[Path]:
             with pymupdf.open(str(o)) as part_doc:
                 merged.insert_pdf(part_doc)
             o.unlink(missing_ok=True)
-        return [_save(merged, _out(f"{stem}_разделено.pdf"))]
+        return [_save(merged, _out(f"{stem}_{i18n.part('split')}.pdf"))]
 
     if len(outs) > 3 and opt.get("zip", True):
-        zpath = _out(f"{stem}_разделено.zip")
+        zpath = _out(f"{stem}_{i18n.part('split')}.zip")
         with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
             for o in outs:
                 z.write(o, o.name)
@@ -157,9 +156,9 @@ def remove_pages(files: list[Path], opt: dict) -> list[Path]:
     keep = [p for p in range(doc.page_count) if p not in drop]
     if not keep:
         doc.close()
-        raise ValueError("Нельзя удалить все страницы документа")
+        raise Err("err.remove_all_pages")
     doc.select(keep)
-    return [_save(doc, _out(f"{Path(f).stem}_без_страниц.pdf"))]
+    return [_save(doc, _out(f"{Path(f).stem}_{i18n.part('pages_removed')}.pdf"))]
 
 
 def organize(files: list[Path], opt: dict) -> list[Path]:
@@ -168,7 +167,7 @@ def organize(files: list[Path], opt: dict) -> list[Path]:
     src = pymupdf.open(str(f))
     order = opt.get("order") or [{"page": i, "rotation": 0} for i in range(src.page_count)]
     if not order:
-        raise ValueError("Все страницы удалены")
+        raise Err("err.no_pages_left")
     doc = pymupdf.open()
     for item in order:
         p = int(item["page"])
@@ -178,7 +177,7 @@ def organize(files: list[Path], opt: dict) -> list[Path]:
             page = doc[-1]
             page.set_rotation((page.rotation + rot) % 360)
     src.close()
-    return [_save(doc, _out(f"{Path(f).stem}_упорядочено.pdf"))]
+    return [_save(doc, _out(f"{Path(f).stem}_{i18n.part('organized')}.pdf"))]
 
 
 # ─────────────────────────── ОПТИМИЗАЦИЯ ───────────────────────────
@@ -188,7 +187,7 @@ def compress(files: list[Path], opt: dict) -> list[Path]:
     preset = {"low": "/printer", "recommended": "/ebook", "extreme": "/screen"}.get(level, "/ebook")
     outs = []
     for f in files:
-        out = _out(f"{Path(f).stem}_сжато.pdf")
+        out = _out(f"{Path(f).stem}_{i18n.part('compressed')}.pdf")
         cmd = [_gs(), "-sDEVICE=pdfwrite", "-dCompatibilityLevel=1.5",
                f"-dPDFSETTINGS={preset}", "-dNOPAUSE", "-dQUIET", "-dBATCH",
                "-dDetectDuplicateImages=true", "-dCompressFonts=true",
@@ -198,12 +197,12 @@ def compress(files: list[Path], opt: dict) -> list[Path]:
             # ghostscript не помог — пробуем облегчённую пересборку pymupdf
             out.unlink(missing_ok=True)
             doc = pymupdf.open(str(f))
-            out = _out(f"{Path(f).stem}_сжато.pdf")
+            out = _out(f"{Path(f).stem}_{i18n.part('compressed')}.pdf")
             doc.save(str(out), garbage=4, deflate=True, clean=True)
             doc.close()
             if out.stat().st_size >= f.stat().st_size:
                 out.unlink(missing_ok=True)
-                out = _out(f"{Path(f).stem}_сжато.pdf")
+                out = _out(f"{Path(f).stem}_{i18n.part('compressed')}.pdf")
                 shutil.copy2(f, out)
         outs.append(out)
     return outs
@@ -212,7 +211,7 @@ def compress(files: list[Path], opt: dict) -> list[Path]:
 def repair(files: list[Path], opt: dict) -> list[Path]:
     outs = []
     for f in files:
-        out = _out(f"{Path(f).stem}_восстановлено.pdf")
+        out = _out(f"{Path(f).stem}_{i18n.part('repaired')}.pdf")
         try:
             with pikepdf.open(str(f)) as pdf:
                 pdf.save(str(out))
@@ -228,7 +227,7 @@ def ocr(files: list[Path], opt: dict) -> list[Path]:
     lang = "+".join(langs) if langs else "rus+eng"
     outs = []
     for f in files:
-        out = _out(f"{Path(f).stem}_OCR.pdf")
+        out = _out(f"{Path(f).stem}_{i18n.part('ocr')}.pdf")
         cmd = env.ocrmypdf_cmd() + ["-l", lang, "--output-type", "pdf",
                                     "--optimize", "1", "--jobs", "4"]
         if opt.get("deskew", True):
@@ -238,12 +237,11 @@ def ocr(files: list[Path], opt: dict) -> list[Path]:
         cmd += ["--force-ocr"] if opt.get("force") else ["--skip-text"]
         cmd += [str(f), str(out)]
         if not env.tesseract():
-            raise ValueError("Не найден Tesseract OCR. Установите его — "
-                             "команда указана в Настройках → Компоненты.")
+            raise Err("err.tesseract_missing")
         r = _run(cmd, timeout=3600, check=False)
         if r.returncode not in (0, 10):  # 10 = выполнено с предупреждениями
             err = (r.stderr or b"").decode("utf-8", "ignore")
-            raise RuntimeError(f"OCR не удался: {err[-400:]}")
+            raise RuntimeError(t("err.ocr_failed", err=err[-400:]))
         outs.append(out)
     return outs
 
@@ -298,7 +296,7 @@ def images_to_pdf(files: list[Path], opt: dict) -> list[Path]:
     merge_all = opt.get("merge", True)
     outs = []
     if merge_all:
-        out = _out(opt.get("filename") or "изображения.pdf")
+        out = _out(opt.get("filename") or i18n.part("images_file"))
         with open(out, "wb") as fh:
             fh.write(img2pdf.convert([str(i) for i in imgs], layout_fun=layout)
                      if layout else img2pdf.convert([str(i) for i in imgs]))
@@ -345,7 +343,7 @@ def office_to_pdf(files: list[Path], opt: dict) -> list[Path]:
         produced = workdir / (Path(f).stem + ".pdf")
         if not produced.exists():
             err = (r.stderr or b"").decode("utf-8", "ignore")
-            raise RuntimeError(f"Не удалось конвертировать {Path(f).name}: {err[-300:]}")
+            raise RuntimeError(t("err.convert_failed", name=Path(f).name, err=err[-300:]))
         out = _out(Path(f).stem + ".pdf")
         shutil.move(str(produced), out)
         outs.append(out)
@@ -365,7 +363,7 @@ def pdf_to_images(files: list[Path], opt: dict) -> list[Path]:
         workdir = config.new_workdir()
         for p in pages:
             pix = doc[p].get_pixmap(dpi=dpi)
-            ip = workdir / f"{Path(f).stem}_стр{p + 1}.{fmt}"
+            ip = workdir / f"{Path(f).stem}_{i18n.part('page')}{p + 1}.{fmt}"
             if fmt == "jpg":
                 pix.pil_save(str(ip), format="JPEG", quality=90)
             else:
@@ -398,18 +396,18 @@ def extract_images(files: list[Path], opt: dict) -> list[Path]:
                     continue
                 seen.add(xref)
                 base = doc.extract_image(xref)
-                ip = workdir / f"{Path(f).stem}_img{len(imgs) + 1}.{base['ext']}"
+                ip = workdir / f"{Path(f).stem}_{i18n.part('img')}{len(imgs) + 1}.{base['ext']}"
                 ip.write_bytes(base["image"])
                 imgs.append(ip)
         doc.close()
         if not imgs:
-            raise ValueError(f"В «{Path(f).name}» не найдено изображений")
+            raise Err("err.no_images_found", name=Path(f).name)
         if len(imgs) == 1:
             out = _out(imgs[0].name)
             shutil.move(str(imgs[0]), out)
             outs.append(out)
         else:
-            zpath = _out(f"{Path(f).stem}_изображения.zip")
+            zpath = _out(f"{Path(f).stem}_{i18n.part('images')}.zip")
             with zipfile.ZipFile(zpath, "w") as z:
                 for i in imgs:
                     z.write(i, i.name)
@@ -480,14 +478,15 @@ def pdf_to_excel(files: list[Path], opt: dict) -> list[Path]:
                 tables = page.extract_tables()
                 if tables:
                     for t_i, table in enumerate(tables, 1):
-                        title = f"Стр{pno}" + (f"_табл{t_i}" if len(tables) > 1 else "")
+                        title = (f"{i18n.part('page')}{pno}"
+                                 + (f"_{t_i}" if len(tables) > 1 else ""))
                         ws = wb.create_sheet(title[:31])
                         for row in table:
                             ws.append([c if c is not None else "" for c in row])
                         found = True
             if not found:  # таблиц нет — выгружаем текст построчно
                 with pdfplumber.open(str(f)) as pdf2:
-                    ws = wb.create_sheet("Текст")
+                    ws = wb.create_sheet(i18n.part("text_sheet"))
                     for page in pdf2.pages:
                         for line in (page.extract_text() or "").splitlines():
                             ws.append([line])
@@ -501,8 +500,7 @@ def html_to_pdf(files: list[Path], opt: dict) -> list[Path]:
     """HTML-файл или адрес сайта -> PDF через установленный Chrome или Edge."""
     chrome = env.browser()
     if not chrome:
-        raise ValueError("Не найден Chrome или Edge — он нужен для конвертации HTML. "
-                         "См. Настройки → Компоненты.")
+        raise Err("err.browser_missing")
     sources: list[tuple[str, str]] = []   # (uri, имя результата)
     for f in files:
         sources.append((Path(f).as_uri(), Path(f).stem + ".pdf"))
@@ -510,10 +508,10 @@ def html_to_pdf(files: list[Path], opt: dict) -> list[Path]:
     if url:
         if not re.match(r"^https?://", url):
             url = "https://" + url
-        name = re.sub(r"[^\wа-яА-ЯёЁ.-]+", "_", url.split("//", 1)[-1])[:60] or "страница"
+        name = re.sub(r"[^\wа-яА-ЯёЁ.-]+", "_", url.split("//", 1)[-1])[:60] or i18n.part("webpage")
         sources.append((url, name + ".pdf"))
     if not sources:
-        raise ValueError("Добавьте HTML-файл или укажите адрес страницы")
+        raise Err("err.no_html_source")
     outs = []
     for uri, name in sources:
         out = _out(name)
@@ -524,7 +522,7 @@ def html_to_pdf(files: list[Path], opt: dict) -> list[Path]:
         r = _run(cmd, timeout=180, check=False)
         if not out.exists():
             err = (r.stderr or b"").decode("utf-8", "ignore")
-            raise RuntimeError(f"Браузер не смог создать PDF: {err[-300:]}")
+            raise RuntimeError(t("err.browser_failed", err=err[-300:]))
         outs.append(out)
     return outs
 
@@ -553,7 +551,7 @@ def pdf_to_pdfa(files: list[Path], opt: dict) -> list[Path]:
     part = {"1b": "1", "2b": "2", "3b": "3"}.get(level, "2")
     outs = []
     for f in files:
-        out = _out(f"{Path(f).stem}_PDFA.pdf")
+        out = _out(f"{Path(f).stem}_{i18n.part('pdfa')}.pdf")
         cmd = [_gs(), f"-dPDFA={part}", "-dBATCH", "-dNOPAUSE", "-dQUIET",
                "-sColorConversionStrategy=RGB", "-sDEVICE=pdfwrite",
                "-dPDFACompatibilityPolicy=1", f"-sOutputFile={out}"]
@@ -584,7 +582,7 @@ def rotate(files: list[Path], opt: dict) -> list[Path]:
             pages = range(doc.page_count)
         for p in pages:
             doc[p].set_rotation((doc[p].rotation + angle) % 360)
-        outs.append(_save(doc, _out(f"{Path(f).stem}_повёрнуто.pdf")))
+        outs.append(_save(doc, _out(f"{Path(f).stem}_{i18n.part('rotated')}.pdf")))
     return outs
 
 
@@ -633,13 +631,14 @@ def page_numbers(files: list[Path], opt: dict) -> list[Path]:
             wr = pymupdf.TextWriter(page.rect, color=col)
             wr.append((x, y), text, font=font, fontsize=size)
             wr.write_text(page)
-        outs.append(_save(doc, _out(f"{Path(f).stem}_нумерация.pdf")))
+        outs.append(_save(doc, _out(f"{Path(f).stem}_{i18n.part('numbered')}.pdf")))
     return outs
 
 
 def watermark(files: list[Path], opt: dict, extra_files: dict | None = None) -> list[Path]:
     mode = opt.get("mode", "text")
-    text = opt.get("text") or config.load_settings()["watermark_text"]
+    text = (opt.get("text") or config.load_settings().get("watermark_text")
+            or i18n.part("wm_default"))
     size = float(opt.get("size", 48))
     opacity = float(opt.get("opacity", 0.25))
     rotation = float(opt.get("rotation", 45))
@@ -711,7 +710,7 @@ def watermark(files: list[Path], opt: dict, extra_files: dict | None = None) -> 
                     wr.write_text(page, morph=(pivot, m), overlay=overlay)
                 else:
                     wr.write_text(page, overlay=overlay)
-        outs.append(_save(doc, _out(f"{Path(f).stem}_водяной_знак.pdf")))
+        outs.append(_save(doc, _out(f"{Path(f).stem}_{i18n.part('watermarked')}.pdf")))
     if img_path and str(img_path).endswith("_op.png"):
         Path(img_path).unlink(missing_ok=True)
     return outs
@@ -739,7 +738,7 @@ def crop(files: list[Path], opt: dict) -> list[Path]:
             except ValueError:
                 pass  # прямоугольник вне mediabox повёрнутой страницы — пропускаем
 
-        outs.append(_save(doc, _out(f"{Path(f).stem}_обрезано.pdf")))
+        outs.append(_save(doc, _out(f"{Path(f).stem}_{i18n.part('cropped')}.pdf")))
     return outs
 
 
@@ -781,7 +780,7 @@ def edit_pdf(files: list[Path], opt: dict, extra_files: dict | None = None) -> l
         elif t == "line":
             page.draw_line(pymupdf.Point(x0, y0), pymupdf.Point(x1, y1),
                            color=col, width=float(el.get("width", 2)))
-    return [_save(doc, _out(f"{Path(f).stem}_изменено.pdf"))]
+    return [_save(doc, _out(f"{Path(f).stem}_{i18n.part('edited')}.pdf"))]
 
 
 def metadata(files: list[Path], opt: dict) -> list[Path]:
@@ -792,7 +791,7 @@ def metadata(files: list[Path], opt: dict) -> list[Path]:
         if key in opt:
             md[key] = opt[key]
     doc.set_metadata(md)
-    return [_save(doc, _out(f"{Path(f).stem}_метаданные.pdf"))]
+    return [_save(doc, _out(f"{Path(f).stem}_{i18n.part('metadata')}.pdf"))]
 
 
 # ─────────────────────────── ЗАЩИТА ───────────────────────────
@@ -800,12 +799,12 @@ def metadata(files: list[Path], opt: dict) -> list[Path]:
 def protect(files: list[Path], opt: dict) -> list[Path]:
     pw = opt.get("password", "")
     if not pw:
-        raise ValueError("Укажите пароль")
+        raise Err("err.no_password")
     allow_print = bool(opt.get("allow_print", True))
     allow_copy = bool(opt.get("allow_copy", False))
     outs = []
     for f in files:
-        out = _out(f"{Path(f).stem}_защищено.pdf")
+        out = _out(f"{Path(f).stem}_{i18n.part('protected')}.pdf")
         perms = pikepdf.Permissions(extract=allow_copy, print_lowres=allow_print,
                                     print_highres=allow_print,
                                     modify_annotation=False, modify_assembly=False,
@@ -821,11 +820,11 @@ def unlock(files: list[Path], opt: dict) -> list[Path]:
     pw = opt.get("password", "")
     outs = []
     for f in files:
-        out = _out(f"{Path(f).stem}_разблокировано.pdf")
+        out = _out(f"{Path(f).stem}_{i18n.part('unlocked')}.pdf")
         try:
             pdf = pikepdf.open(str(f), password=pw)
         except pikepdf.PasswordError:
-            raise ValueError("Неверный пароль или файл требует пароль")
+            raise Err("err.wrong_password")
         with pdf:
             pdf.save(str(out))
         outs.append(out)
@@ -835,7 +834,7 @@ def unlock(files: list[Path], opt: dict) -> list[Path]:
 def sign(files: list[Path], opt: dict, extra_files: dict | None = None) -> list[Path]:
     """Штамп подписи (картинка) на выбранных страницах в выбранном месте."""
     if not extra_files or not extra_files.get("asset"):
-        raise ValueError("Не передано изображение подписи")
+        raise Err("err.no_signature")
     sig = extra_files["asset"]
     placements = opt.get("placements", [])
     f = files[0]
@@ -847,7 +846,7 @@ def sign(files: list[Path], opt: dict, extra_files: dict | None = None) -> list[
         rect = pymupdf.Rect(float(pl["x0"]), float(pl["y0"]),
                             float(pl["x1"]), float(pl["y1"]))
         doc[p].insert_image(rect, filename=str(sig), keep_proportion=True)
-    return [_save(doc, _out(f"{Path(f).stem}_подписано.pdf"))]
+    return [_save(doc, _out(f"{Path(f).stem}_{i18n.part('signed')}.pdf"))]
 
 
 def redact(files: list[Path], opt: dict) -> list[Path]:
@@ -875,15 +874,15 @@ def redact(files: list[Path], opt: dict) -> list[Path]:
             doc.del_xml_metadata()
         if terms and hits == 0:
             doc.close()
-            raise ValueError("Совпадений не найдено — ничего не скрыто")
-        outs.append(_save(doc, _out(f"{Path(f).stem}_скрыто.pdf")))
+            raise Err("err.nothing_redacted")
+        outs.append(_save(doc, _out(f"{Path(f).stem}_{i18n.part('redacted')}.pdf")))
     return outs
 
 
 def compare(files: list[Path], opt: dict) -> list[Path]:
     """Отчёт-сравнение двух PDF: страницы рядом, отличия обведены красным."""
     if len(files) < 2:
-        raise ValueError("Нужно два PDF-файла")
+        raise Err("err.need_two_pdf")
     a, b = pymupdf.open(str(files[0])), pymupdf.open(str(files[1]))
     dpi = 100
     n = max(a.page_count, b.page_count)
@@ -942,8 +941,8 @@ def compare(files: list[Path], opt: dict) -> list[Path]:
         s = 72 / dpi
         font = pymupdf.Font(fontfile=fontfile) if fontfile else pymupdf.Font("helv")
         wr = pymupdf.TextWriter(page_out.rect, color=(0.2, 0.2, 0.2))
-        label = (f"Страница {p + 1} — " +
-                 ("есть отличия" if changed else "отличий нет"))
+        label = i18n.part("compare_page").format(
+            n=p + 1, state=i18n.part("compare_diff" if changed else "compare_same"))
         wr.append((gap * s, (header - 10) * s), label, font=font, fontsize=11)
         wr.write_text(page_out)
         for i, im in enumerate(norm):
@@ -955,8 +954,9 @@ def compare(files: list[Path], opt: dict) -> list[Path]:
                 stream=buf.getvalue())
 
     a.close(); b.close()
-    out = _out(f"сравнение_{Path(files[0]).stem}_vs_{Path(files[1]).stem}.pdf")
-    report.set_metadata({"title": "Сравнение PDF", "producer": "PDF Master"})
+    out = _out(f"{i18n.part('comparison')}_{Path(files[0]).stem}_"
+               f"{i18n.part('vs')}_{Path(files[1]).stem}.pdf")
+    report.set_metadata({"title": i18n.part("compare_title"), "producer": "PDF Master"})
     result = [_save(report, out)]
     return result
 
@@ -970,7 +970,7 @@ def flatten(files: list[Path], opt: dict) -> list[Path]:
             doc.bake()
         except Exception:
             pass
-        outs.append(_save(doc, _out(f"{Path(f).stem}_сведено.pdf")))
+        outs.append(_save(doc, _out(f"{Path(f).stem}_{i18n.part('flattened')}.pdf")))
     return outs
 
 

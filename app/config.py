@@ -13,6 +13,7 @@ SETTINGS_FILE = SUPPORT_DIR / "settings.json"
 HISTORY_FILE = SUPPORT_DIR / "history.json"
 
 DEFAULT_SETTINGS = {
+    "lang": "ru",
     "output_dir": str(Path.home() / "Downloads" / "PDF Master"),
     "dark_mode": True,
     "compress_level": "recommended",

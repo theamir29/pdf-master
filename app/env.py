@@ -277,27 +277,28 @@ def choose_directory(prompt: str = "Выберите папку") -> str | None:
 
 def dependencies() -> list[dict]:
     """Что установлено, а что нет — показывается в Настройках."""
+    from .i18n import t
     langs = ocr_languages()
     items = [
         {"key": "ghostscript", "name": "Ghostscript",
-         "what": "Сжатие PDF и формат PDF/A", "path": ghostscript(),
+         "what": t("dep.ghostscript"), "path": ghostscript(),
          "install": "brew install ghostscript" if IS_MAC else
                     "winget install ArtifexSoftware.GhostScript" if IS_WIN else
                     "sudo apt install ghostscript"},
         {"key": "tesseract", "name": "Tesseract OCR",
-         "what": "Распознавание текста в сканах", "path": tesseract(),
-         "extra": ("Языки: " + ", ".join(langs)) if langs else "",
+         "what": t("dep.tesseract"), "path": tesseract(),
+         "extra": t("dep.langs", list=", ".join(langs)) if langs else "",
          "install": "brew install tesseract tesseract-lang" if IS_MAC else
                     "winget install UB-Mannheim.TesseractOCR" if IS_WIN else
                     "sudo apt install tesseract-ocr tesseract-ocr-rus"},
         {"key": "libreoffice", "name": "LibreOffice",
-         "what": "Word, Excel, PowerPoint → PDF", "path": soffice(),
+         "what": t("dep.libreoffice"), "path": soffice(),
          "install": "brew install --cask libreoffice" if IS_MAC else
                     "winget install TheDocumentFoundation.LibreOffice" if IS_WIN else
                     "sudo apt install libreoffice"},
-        {"key": "browser", "name": "Chrome или Edge",
-         "what": "HTML и сайты → PDF", "path": browser(),
-         "install": "Установите Google Chrome" if not IS_WIN else
+        {"key": "browser", "name": "Chrome / Edge",
+         "what": t("dep.browser"), "path": browser(),
+         "install": t("dep.install_chrome") if not IS_WIN else
                     "winget install Google.Chrome"},
     ]
     for it in items:

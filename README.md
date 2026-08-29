@@ -10,7 +10,7 @@ Merge, split, compress, OCR scanned documents, convert to and from Word, Excel, 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://python.org)
 [![Works offline](https://img.shields.io/badge/internet-not%20required-2ecc71)](#privacy)
 
-> **Note:** the application interface itself is currently in Russian. Translating it is the most wanted contribution right now — see [Contributing](#contributing).
+**Interface languages:** English and Russian, switchable in Settings.
 
 ---
 
@@ -113,7 +113,7 @@ One command in Terminal:
 git clone https://github.com/theamir29/pdf-master.git && cd pdf-master && bash scripts/install_macos.sh
 ```
 
-The script installs everything that is needed (Homebrew must already be present) and creates a **PDF Мастер** application in your Applications folder — from then on you launch it from Launchpad like any other app.
+The script installs everything that is needed (Homebrew must already be present) and creates a **PDF Master** application in your Applications folder — from then on you launch it from Launchpad like any other app.
 
 <details>
 <summary>Manual installation</summary>
@@ -137,7 +137,7 @@ cd pdf-master
 powershell -ExecutionPolicy Bypass -File scripts\install_windows.ps1
 ```
 
-The script installs Python and the required engines through `winget`, then creates a **PDF Мастер** shortcut on your Desktop and in the Start menu.
+The script installs Python and the required engines through `winget`, then creates a **PDF Master** shortcut on your Desktop and in the Start menu.
 
 <details>
 <summary>Manual installation</summary>
@@ -200,12 +200,14 @@ None of them is mandatory: a tool whose engine is missing politely tells you wha
 app/env.py     — locates engines and fonts, performs OS actions (macOS / Windows / Linux)
 app/ops.py     — all 30 PDF operations
 app/main.py    — HTTP API, including the result preview
+app/i18n.py    — server-side translations: messages and output file names
 app/config.py  — settings, task history, folders
+static/i18n.js — interface dictionary (English and Russian)
 static/        — the interface
 desktop.py     — launches the window
 ```
 
-Adding your own tool is straightforward: write a function in `app/ops.py`, register it in the `TOOLS` dictionary, and describe it in the `TOOLS` object inside `static/app.js`. The preview will start working on its own.
+Adding your own tool is straightforward: write a function in `app/ops.py`, register it in the `TOOLS` dictionary, add its icon and settings to `static/app.js`, and its name to both dictionaries. The preview will start working on its own.
 
 ## FAQ
 
@@ -219,7 +221,7 @@ Adding your own tool is straightforward: write a function in `app/ops.py`, regis
 
 **Does it run on Apple Silicon (M1–M4)?** Yes, and on Intel Macs too.
 
-**The interface is in Russian — can I change that?** Not yet. All strings live directly in `static/app.js`, so a translation pull request would be extremely welcome.
+**Can I use it in another language?** English and Russian ship with the app — switch in **Settings → General → Interface language**. Adding a third language means copying one block in `static/i18n.js` and one column in `app/i18n.py`; pull requests are welcome.
 
 ## Contributing
 
@@ -227,7 +229,7 @@ Found a bug, or want a tool that isn't there yet? Open an [issue](https://github
 
 Especially useful right now:
 
-- Translating the interface into English and other languages
+- More interface languages (see `static/i18n.js`)
 - Batch processing of an entire folder
 - Compressing to a target size ("fit into 5 MB")
 - PDF form filling

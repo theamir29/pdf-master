@@ -9,53 +9,53 @@
 <body>
 <div id="app">
   <aside id="sidebar">
-    <div class="logo"><div class="logo-badge">PDF</div><b>PDF Мастер</b></div>
-    <div class="nav-item" data-view="home"><span class="ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span> Недавние</div>
-    <div class="nav-item" data-view="tools"><span class="ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.6" height="6.6" rx="1.7"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.7"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.7"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.7"/></svg></span> Инструменты</div>
-    <div class="nav-item" data-view="history"><span class="ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="4.5" width="13" height="16" rx="2"/><path d="M9 9.5h6M9 13h6M9 16.5h4"/></svg></span> История задач</div>
-    <div class="nav-item" data-view="settings"><span class="ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7.5h15M4.5 12h15M4.5 16.5h15"/><circle cx="9.5" cy="7.5" r="1.9" fill="var(--bg2)"/><circle cx="14.5" cy="12" r="1.9" fill="var(--bg2)"/><circle cx="8" cy="16.5" r="1.9" fill="var(--bg2)"/></svg></span> Настройки
+    <div class="logo"><div class="logo-badge">PDF</div><b data-i18n="app.name">PDF Мастер</b></div>
+    <div class="nav-item" data-view="home"><span class="ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span> <span data-i18n="nav.recent">Недавние</span></div>
+    <div class="nav-item" data-view="tools"><span class="ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.6" height="6.6" rx="1.7"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.7"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.7"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.7"/></svg></span> <span data-i18n="nav.tools">Инструменты</span></div>
+    <div class="nav-item" data-view="history"><span class="ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="4.5" width="13" height="16" rx="2"/><path d="M9 9.5h6M9 13h6M9 16.5h4"/></svg></span> <span data-i18n="nav.history">История задач</span></div>
+    <div class="nav-item" data-view="settings"><span class="ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7.5h15M4.5 12h15M4.5 16.5h15"/><circle cx="9.5" cy="7.5" r="1.9" fill="var(--bg2)"/><circle cx="14.5" cy="12" r="1.9" fill="var(--bg2)"/><circle cx="8" cy="16.5" r="1.9" fill="var(--bg2)"/></svg></span> <span data-i18n="nav.settings">Настройки</span>
       <span id="deps-badge" class="nav-badge">0</span></div>
     <div class="sidebar-foot">
-      <b>Бесплатно и без ограничений</b><br>
-      Файлы не покидают ваш компьютер.
-      <div class="offline-badge">Работает офлайн</div>
+      <b data-i18n="side.free">Бесплатно и без ограничений</b><br>
+      <span data-i18n="side.local">Файлы не покидают ваш компьютер.</span>
+      <div class="offline-badge" data-i18n="side.offline">Работает офлайн</div>
     </div>
   </aside>
 
   <main id="content">
     <!-- Главная -->
     <section class="view" id="view-home">
-      <h1 class="page-title">Главная</h1>
+      <h1 class="page-title" data-i18n="home.title">Главная</h1>
       <div class="dropzone" id="home-drop">
-        <button class="btn">Открыть файл</button>
-        <div class="dz-note">или перетащите файлы куда угодно — PDF, Word, Excel, PowerPoint, изображения</div>
+        <button class="btn" data-i18n="home.open">Открыть файл</button>
+        <div class="dz-note" data-i18n="home.drop">или перетащите файлы куда угодно</div>
       </div>
-      <h2 class="cat-title">Недавние инструменты</h2>
+      <h2 class="cat-title" data-i18n="home.recent">Недавние инструменты</h2>
       <div class="recent-tools" id="recent-tools"></div>
     </section>
 
     <!-- Инструменты -->
     <section class="view" id="view-tools">
-      <h1 class="page-title">Инструменты</h1>
+      <h1 class="page-title" data-i18n="tools.title">Инструменты</h1>
       <div id="tools-catalog"></div>
     </section>
 
     <!-- История -->
     <section class="view" id="view-history">
       <div class="page-head">
-        <h1>История задач</h1>
-        <button class="btn ghost" id="hist-clear">Очистить всё</button>
+        <h1 data-i18n="hist.title">История задач</h1>
+        <button class="btn ghost" id="hist-clear" data-i18n="hist.clear">Очистить всё</button>
       </div>
       <div id="hist-list"></div>
     </section>
 
     <!-- Настройки -->
     <section class="view" id="view-settings">
-      <h1 class="page-title">Настройки</h1>
+      <h1 class="page-title" data-i18n="set.title">Настройки</h1>
       <div class="settings-tabs">
-        <button class="on" data-stab="general">Общие</button>
-        <button data-stab="tools">Инструменты</button>
-        <button data-stab="deps">Компоненты</button>
+        <button class="on" data-stab="general" data-i18n="set.tab.general">Общие</button>
+        <button data-stab="tools" data-i18n="set.tab.tools">Инструменты</button>
+        <button data-stab="deps" data-i18n="set.tab.deps">Компоненты</button>
       </div>
       <div id="settings-body"></div>
     </section>
@@ -63,7 +63,7 @@
     <!-- Инструмент -->
     <section class="view" id="view-tool">
       <header class="tool-head">
-        <button class="back-btn" id="tool-back" title="Назад к инструментам">←</button>
+        <button class="back-btn" id="tool-back" data-i18n-title="btn.back">←</button>
         <div class="tool-ico" id="tool-ico"></div>
         <div class="tool-head-text"><h1 id="tool-title"></h1><div class="t-sub" id="tool-sub"></div></div>
         <div class="tool-actions" id="tool-actions"></div>
@@ -76,12 +76,12 @@
 <!-- Окно готового результата -->
 <div class="modal-bg" id="done-modal">
   <div class="modal wide">
-    <div class="modal-head"><h3 id="done-title">Готово</h3>
+    <div class="modal-head"><h3 id="done-title">…</h3>
       <button class="icon-btn" id="done-close">✕</button></div>
     <div id="done-body"></div>
     <div class="modal-actions">
-      <button class="btn secondary" id="done-new">Новая задача</button>
-      <button class="btn" id="done-close2" onclick="document.getElementById('done-modal').classList.remove('open')">Закрыть</button>
+      <button class="btn secondary" id="done-new" data-i18n="run.new">Новая задача</button>
+      <button class="btn" id="done-close2" data-i18n="run.close">Закрыть</button>
     </div>
   </div>
 </div>
@@ -89,7 +89,7 @@
 <!-- Окно предпросмотра для редакторов -->
 <div class="modal-bg" id="preview-modal">
   <div class="modal wide">
-    <div class="modal-head"><h3>Предпросмотр</h3>
+    <div class="modal-head"><h3 data-i18n="btn.preview">Предпросмотр</h3>
       <button class="icon-btn" id="preview-close">✕</button></div>
     <div id="preview-body"></div>
   </div>
@@ -98,12 +98,12 @@
 <!-- Увеличенная страница -->
 <div class="modal-bg" id="lightbox">
   <div class="lb-inner">
-    <img id="lb-img" alt="Страница документа">
+    <img id="lb-img" alt="">
     <div class="lb-bar">
       <button class="btn secondary small" id="lb-prev">‹</button>
       <span id="lb-label"></span>
       <button class="btn secondary small" id="lb-next">›</button>
-      <button class="btn secondary small" id="lb-close">Закрыть</button>
+      <button class="btn secondary small" id="lb-close" data-i18n="run.close">Закрыть</button>
     </div>
   </div>
 </div>
@@ -111,30 +111,31 @@
 <!-- Подпись -->
 <div class="modal-bg" id="sig-modal">
   <div class="modal">
-    <div class="modal-head"><h3>Ваша подпись</h3></div>
+    <div class="modal-head"><h3 data-i18n="sig.title">Ваша подпись</h3></div>
     <div class="sig-tabs">
-      <button class="on" data-sigtab="draw">Нарисовать</button>
-      <button data-sigtab="type">Напечатать</button>
-      <button data-sigtab="upload">Загрузить</button>
+      <button class="on" data-sigtab="draw" data-i18n="sig.draw">Нарисовать</button>
+      <button data-sigtab="type" data-i18n="sig.type">Напечатать</button>
+      <button data-sigtab="upload" data-i18n="sig.upload">Загрузить</button>
     </div>
     <div id="sig-draw-pane"><canvas id="sig-canvas" width="1040" height="400"></canvas></div>
     <div id="sig-type-pane" style="display:none">
-      <input type="text" id="sig-type-input" placeholder="Введите имя" class="sig-type-input">
+      <input type="text" id="sig-type-input" data-i18n-ph="sig.name_placeholder" class="sig-type-input">
     </div>
     <div id="sig-upload-pane" style="display:none" class="sig-upload">
-      <button class="btn secondary" id="sig-upload-btn">Выбрать изображение…</button>
+      <button class="btn secondary" id="sig-upload-btn" data-i18n="sig.choose_image">Выбрать изображение…</button>
       <div id="sig-upload-name"></div>
     </div>
     <div class="modal-actions">
-      <button class="btn secondary" id="sig-clear">Очистить</button>
-      <button class="btn secondary" id="sig-cancel">Отмена</button>
-      <button class="btn" id="sig-done">Готово</button>
+      <button class="btn secondary" id="sig-clear" data-i18n="sig.clear">Очистить</button>
+      <button class="btn secondary" id="sig-cancel" data-i18n="sig.cancel">Отмена</button>
+      <button class="btn" id="sig-done" data-i18n="sig.done">Готово</button>
     </div>
   </div>
 </div>
 
 <div id="toast"></div>
 <input type="file" id="global-file-input" multiple style="display:none">
+<script src="/static/i18n.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>

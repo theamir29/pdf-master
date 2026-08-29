@@ -6,10 +6,10 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
 const fmtSize = (b) => {
   if (b == null) return "";
-  if (b < 1024) return b + " Б";
-  if (b < 1048576) return (b / 1024).toFixed(1) + " КБ";
-  if (b < 1073741824) return (b / 1048576).toFixed(2) + " МБ";
-  return (b / 1073741824).toFixed(2) + " ГБ";
+  if (b < 1024) return b + " " + t("size.b");
+  if (b < 1048576) return (b / 1024).toFixed(1) + " " + t("size.kb");
+  if (b < 1073741824) return (b / 1048576).toFixed(2) + " " + t("size.mb");
+  return (b / 1073741824).toFixed(2) + " " + t("size.gb");
 };
 const toast = (msg, ms = 2800) => {
   const t = $("#toast");
@@ -18,6 +18,14 @@ const toast = (msg, ms = 2800) => {
   clearTimeout(t._h);
   t._h = setTimeout(() => t.classList.remove("show"), ms);
 };
+
+/* Шрифты и языки OCR — общие списки для нескольких панелей */
+const FONT_CHOICES = [["arial", "Arial"], ["times", "Times New Roman"],
+  ["courier", "Courier"], ["verdana", "Verdana"], ["georgia", "Georgia"]];
+const OCR_LANG_KEYS = ["rus", "eng", "uzb", "kaz", "deu", "fra", "spa", "ukr", "tur"];
+/* Стандартные тексты водяного знака: если сохранён один из них — показываем на языке интерфейса */
+const WM_DEFAULTS = ["", "КОНФИДЕНЦИАЛЬНО", "CONFIDENTIAL"];
+const wmText = (saved) => (WM_DEFAULTS.includes(saved || "") ? t("o.wm_default") : saved);
 
 const PDF_ACCEPT = ".pdf";
 const IMG_ACCEPT = ".jpg,.jpeg,.png,.tif,.tiff,.bmp,.gif,.heic,.heif,.webp";
@@ -70,46 +78,50 @@ function svgIcon(id, size = 26) {
 
 /* ─────────── Каталог инструментов ─────────── */
 const TOOLS = {
-  merge:        { n: "Объединить PDF", d: "Собрать несколько PDF в один файл", ic: "#ff6b81", accept: PDF_ACCEPT, multi: true, min: 2 },
-  split:        { n: "Разделить PDF", d: "Разбить документ на части или страницы", ic: "#ff9d5c", accept: PDF_ACCEPT },
-  remove_pages: { n: "Удалить PDF-страницы", d: "Убрать ненужные страницы", ic: "#ff7070", accept: PDF_ACCEPT },
-  organize:     { n: "Организовать PDF", d: "Переставить, повернуть, удалить страницы", ic: "#f78fb3", accept: PDF_ACCEPT, view: "organize" },
-  compress:     { n: "Сжатие PDF", d: "Уменьшить размер без потери качества", ic: "#2ecc8f", accept: PDF_ACCEPT, multi: true },
-  repair:       { n: "Восстановить PDF", d: "Починить повреждённый файл", ic: "#82c76d", accept: PDF_ACCEPT, multi: true },
-  ocr:          { n: "OCR PDF", d: "Распознать текст в сканах", ic: "#35c4a2", accept: PDF_ACCEPT, multi: true },
-  images_to_pdf:{ n: "Изображение в PDF", d: "JPG, PNG, HEIC → PDF", ic: "#f2c038", accept: IMG_ACCEPT, multi: true },
-  office_to_pdf:{ n: "Office в PDF", d: "Word, Excel, PowerPoint → PDF", ic: "#5da8ff", accept: OFFICE_ACCEPT, multi: true },
-  html_to_pdf:  { n: "HTML в PDF", d: "Сайт или HTML-файл → PDF", ic: "#ffa94d", accept: ".html,.htm", multi: true, filesOptional: true },
-  pdf_to_images:{ n: "PDF в JPG", d: "Страницы → картинки JPG или PNG", ic: "#f5a623", accept: PDF_ACCEPT, multi: true },
-  pdf_to_word:  { n: "PDF в Word", d: "Конвертация в редактируемый DOCX", ic: "#4a9df8", accept: PDF_ACCEPT, multi: true },
-  pdf_to_pptx:  { n: "PDF в PowerPoint", d: "Страницы → слайды PPTX", ic: "#ff7f50", accept: PDF_ACCEPT, multi: true },
-  pdf_to_excel: { n: "PDF в Excel", d: "Извлечь таблицы в XLSX", ic: "#34b36e", accept: PDF_ACCEPT, multi: true },
-  pdf_to_pdfa:  { n: "PDF в PDF/A", d: "Архивный формат ISO", ic: "#7d8cff", accept: PDF_ACCEPT, multi: true },
-  pdf_to_text:  { n: "PDF в текст", d: "Извлечь весь текст в TXT", ic: "#a99f8e", accept: PDF_ACCEPT, multi: true },
-  pdf_to_markdown:{ n: "PDF в Markdown", d: "Текст со структурой для заметок и ИИ", ic: "#8d99ae", accept: PDF_ACCEPT, multi: true },
-  extract_images:{ n: "Извлечь изображения", d: "Достать все картинки из PDF", ic: "#e8b23c", accept: PDF_ACCEPT, multi: true },
-  rotate:       { n: "Повернуть PDF", d: "Повернуть страницы на 90/180/270°", ic: "#f48fb1", accept: PDF_ACCEPT, multi: true },
-  page_numbers: { n: "Номера страниц", d: "Добавить нумерацию", ic: "#b388f5", accept: PDF_ACCEPT },
-  watermark:    { n: "Водяной знак", d: "Текст или картинка поверх страниц", ic: "#64b5f6", accept: PDF_ACCEPT },
-  crop:         { n: "Обрезка PDF", d: "Обрезать поля страниц", ic: "#f06292", accept: PDF_ACCEPT, view: "crop" },
-  edit:         { n: "Редактировать PDF", d: "Текст, фигуры, картинки, выделение", ic: "#ba68c8", accept: PDF_ACCEPT, view: "edit" },
-  metadata:     { n: "Метаданные PDF", d: "Название, автор, ключевые слова", ic: "#4db6ac", accept: PDF_ACCEPT, view: "metadata" },
-  protect:      { n: "Защитить PDF", d: "Пароль и шифрование AES-256", ic: "#8fa3ad", accept: PDF_ACCEPT, multi: true },
-  unlock:       { n: "Разблокировать PDF", d: "Снять пароль с файла", ic: "#4fc3f7", accept: PDF_ACCEPT, multi: true },
-  sign:         { n: "Подписать PDF", d: "Поставить подпись на документ", ic: "#7986cb", accept: PDF_ACCEPT, view: "sign" },
-  redact:       { n: "Скрыть данные", d: "Безвозвратно замазать текст", ic: "#6b7f8c", accept: PDF_ACCEPT, view: "redact" },
-  compare:      { n: "Сравнение PDF", d: "Найти отличия двух документов", ic: "#4dd0e1", accept: PDF_ACCEPT, multi: true, min: 2, max: 2 },
-  flatten:      { n: "Свести PDF", d: "Вжечь формы и аннотации в страницы", ic: "#b0a08d", accept: PDF_ACCEPT, multi: true },
+  merge: { ic: "#ff6b81", accept: PDF_ACCEPT, multi: true, min: 2 },
+  split: { ic: "#ff9d5c", accept: PDF_ACCEPT },
+  remove_pages: { ic: "#ff7070", accept: PDF_ACCEPT },
+  organize: { ic: "#f78fb3", accept: PDF_ACCEPT, view: "organize" },
+  compress: { ic: "#2ecc8f", accept: PDF_ACCEPT, multi: true },
+  repair: { ic: "#82c76d", accept: PDF_ACCEPT, multi: true },
+  ocr: { ic: "#35c4a2", accept: PDF_ACCEPT, multi: true },
+  images_to_pdf: { ic: "#f2c038", accept: IMG_ACCEPT, multi: true },
+  office_to_pdf: { ic: "#5da8ff", accept: OFFICE_ACCEPT, multi: true },
+  html_to_pdf: { ic: "#ffa94d", accept: ".html,.htm", multi: true, filesOptional: true },
+  pdf_to_images: { ic: "#f5a623", accept: PDF_ACCEPT, multi: true },
+  pdf_to_word: { ic: "#4a9df8", accept: PDF_ACCEPT, multi: true },
+  pdf_to_pptx: { ic: "#ff7f50", accept: PDF_ACCEPT, multi: true },
+  pdf_to_excel: { ic: "#34b36e", accept: PDF_ACCEPT, multi: true },
+  pdf_to_pdfa: { ic: "#7d8cff", accept: PDF_ACCEPT, multi: true },
+  pdf_to_text: { ic: "#a99f8e", accept: PDF_ACCEPT, multi: true },
+  pdf_to_markdown: { ic: "#8d99ae", accept: PDF_ACCEPT, multi: true },
+  extract_images: { ic: "#e8b23c", accept: PDF_ACCEPT, multi: true },
+  rotate: { ic: "#f48fb1", accept: PDF_ACCEPT, multi: true },
+  page_numbers: { ic: "#b388f5", accept: PDF_ACCEPT },
+  watermark: { ic: "#64b5f6", accept: PDF_ACCEPT },
+  crop: { ic: "#f06292", accept: PDF_ACCEPT, view: "crop" },
+  edit: { ic: "#ba68c8", accept: PDF_ACCEPT, view: "edit" },
+  metadata: { ic: "#4db6ac", accept: PDF_ACCEPT, view: "metadata" },
+  protect: { ic: "#8fa3ad", accept: PDF_ACCEPT, multi: true },
+  unlock: { ic: "#4fc3f7", accept: PDF_ACCEPT, multi: true },
+  sign: { ic: "#7986cb", accept: PDF_ACCEPT, view: "sign" },
+  redact: { ic: "#6b7f8c", accept: PDF_ACCEPT, view: "redact" },
+  compare: { ic: "#4dd0e1", accept: PDF_ACCEPT, multi: true, min: 2, max: 2 },
+  flatten: { ic: "#b0a08d", accept: PDF_ACCEPT, multi: true },
 };
 
 const CATS = [
-  ["Организовать PDF", ["merge", "split", "remove_pages", "organize"]],
-  ["Оптимизация PDF", ["compress", "repair", "ocr", "flatten"]],
-  ["Конвертировать в PDF", ["images_to_pdf", "office_to_pdf", "html_to_pdf"]],
-  ["Конвертировать из PDF", ["pdf_to_images", "pdf_to_word", "pdf_to_pptx", "pdf_to_excel", "pdf_to_pdfa", "pdf_to_text", "pdf_to_markdown", "extract_images"]],
-  ["Редактировать PDF", ["rotate", "page_numbers", "watermark", "crop", "edit", "metadata"]],
-  ["Защита PDF", ["protect", "unlock", "sign", "redact", "compare"]],
+  ["cat.organize", ["merge", "split", "remove_pages", "organize"]],
+  ["cat.optimize", ["compress", "repair", "ocr", "flatten"]],
+  ["cat.to_pdf", ["images_to_pdf", "office_to_pdf", "html_to_pdf"]],
+  ["cat.from_pdf", ["pdf_to_images", "pdf_to_word", "pdf_to_pptx", "pdf_to_excel", "pdf_to_pdfa", "pdf_to_text", "pdf_to_markdown", "extract_images"]],
+  ["cat.edit", ["rotate", "page_numbers", "watermark", "crop", "edit", "metadata"]],
+  ["cat.protect", ["protect", "unlock", "sign", "redact", "compare"]],
 ];
+
+/* Название и описание инструмента — из словаря переводов */
+const toolName = (id) => t(`tool.${id}.n`);
+const toolDesc = (id) => t(`tool.${id}.d`);
 
 /* Инструменты, где предпросмотр запускается сам (быстрые). Остальные — по кнопке. */
 const AUTO_PREVIEW = new Set(["merge", "split", "remove_pages", "compress", "repair",
@@ -130,7 +142,7 @@ async function apiUpload(fileList) {
   const fd = new FormData();
   [...fileList].forEach((f) => fd.append("files", f));
   const r = await fetch("/api/upload", { method: "POST", body: fd });
-  if (!r.ok) throw new Error("Ошибка загрузки");
+  if (!r.ok) throw new Error(t("file.upload_failed"));
   return (await r.json()).files;
 }
 
@@ -140,7 +152,7 @@ async function apiRun(tool, fileIds, options, assetBlob) {
   if (assetBlob) fd.append("asset", assetBlob, assetBlob.name || "asset.png");
   const r = await fetch("/api/run/" + tool, { method: "POST", body: fd });
   const data = await r.json();
-  if (!r.ok || data.error) throw new Error(data.error || "Ошибка обработки");
+  if (!r.ok || data.error) throw new Error(data.error || t("run.error"));
   return data;
 }
 
@@ -255,17 +267,17 @@ async function renderHome() {
   const box = $("#recent-tools");
   box.innerHTML = "";
   if (!recent.length) {
-    box.innerHTML = '<div class="empty-note">Здесь появятся инструменты, которыми вы пользовались</div>';
+    box.innerHTML = `<div class="empty-note">${t("home.recent_empty")}</div>`;
   }
   recent.forEach((id) => box.appendChild(toolCard(id)));
 }
 
 function toolCard(id) {
-  const t = TOOLS[id];
+  const tool = TOOLS[id];
   const c = document.createElement("div");
   c.className = "tool-card";
-  c.innerHTML = `<div class="tool-ico" style="background:${t.ic}1e;color:${t.ic}">${svgIcon(id)}</div>
-    <div class="t-name">${t.n}</div><div class="t-desc">${t.d}</div>`;
+  c.innerHTML = `<div class="tool-ico" style="background:${tool.ic}1e;color:${tool.ic}">${svgIcon(id)}</div>
+    <div class="t-name">${toolName(id)}</div><div class="t-desc">${toolDesc(id)}</div>`;
   c.addEventListener("click", () => openTool(id));
   return c;
 }
@@ -277,7 +289,7 @@ setupDrop(homeDrop, handleHomeFiles);
 
 async function handleHomeFiles(files) {
   if (!files.length) return;
-  toast("Загружаю файлы…");
+  toast(t("file.loading"));
   const infos = await apiUpload(files);
   const names = infos.map((f) => f.name.toLowerCase());
   const allImg = names.every((n) => /\.(jpe?g|png|tiff?|bmp|gif|heic|heif|webp)$/.test(n));
@@ -286,7 +298,7 @@ async function handleHomeFiles(files) {
   if (allImg) return openTool("images_to_pdf");
   if (allOffice) return openTool("office_to_pdf");
   show("tools");
-  toast(`Файлов загружено: ${infos.length}. Выберите инструмент`, 3800);
+  toast(t("file.loaded", { n: infos.length }), 3800);
 }
 
 /* ─────────── Каталог ─────────── */
@@ -295,10 +307,10 @@ function renderCatalog() {
   box.innerHTML = "";
   if (state.pendingFiles.length) {
     box.appendChild(el(`<div class="pending-banner">${svgIcon("check", 18)}
-      <span>Готово к работе файлов: <b>${state.pendingFiles.length}</b> — выберите, что с ними сделать</span></div>`));
+      <span>${t("tools.pending", { n: state.pendingFiles.length })}</span></div>`));
   }
   for (const [cat, ids] of CATS) {
-    box.appendChild(el(`<h2 class="cat-title">${cat}</h2>`));
+    box.appendChild(el(`<h2 class="cat-title">${t(cat)}</h2>`));
     const grid = document.createElement("div");
     grid.className = "tool-grid";
     ids.forEach((id) => grid.appendChild(toolCard(id)));
@@ -308,7 +320,8 @@ function renderCatalog() {
 
 /* ═════════════ Просмотр результата ═════════════ */
 class ResultView {
-  constructor({ title = "Предпросмотр результата", onRefresh = null, compact = false } = {}) {
+  constructor({ title = null, onRefresh = null, compact = false } = {}) {
+    title = title || t("rv.title");
     this.data = null; this.outIdx = 0; this.page = 0; this.mode = "after";
     this.source = null;
     this.el = el(`<section class="result-view${compact ? " compact" : ""}">
@@ -324,18 +337,20 @@ class ResultView {
     this.tabs = $(".rv-tabs", this.el);
     this.foot = $(".rv-foot", this.el);
     if (onRefresh) {
-      const b = el(`<button class="btn secondary small">${svgIcon("refresh", 15)} Обновить</button>`);
+      const b = el(`<button class="btn secondary small">${svgIcon("refresh", 15)} ${t("rv.refresh")}</button>`);
       b.addEventListener("click", onRefresh);
       $(".rv-head-actions", this.el).appendChild(b);
       this.refreshBtn = b;
     }
     this.idle();
   }
-  idle(msg = "Загрузите файл — здесь появится то, что получится") {
+  idle(msg = null) {
+    msg = msg || t("rv.idle");
     this.tabs.innerHTML = ""; this.foot.innerHTML = "";
     this.body.innerHTML = `<div class="rv-empty">${svgIcon("eye", 30)}<div>${msg}</div></div>`;
   }
-  loading(msg = "Готовлю предпросмотр…") {
+  loading(msg = null) {
+    msg = msg || t("rv.loading");
     this.tabs.innerHTML = ""; this.foot.innerHTML = "";
     this.body.innerHTML = `<div class="rv-empty"><div class="spinner"></div><div>${msg}</div></div>`;
   }
@@ -353,7 +368,7 @@ class ResultView {
   render() {
     const d = this.data, o = this.out;
     this.tabs.innerHTML = ""; this.foot.innerHTML = "";
-    if (!d || !o) return this.idle("Нет результата");
+    if (!d || !o) return this.idle(t("rv.none"));
 
     // переключение между несколькими файлами результата
     if (d.outputs.length > 1) {
@@ -368,7 +383,7 @@ class ResultView {
     }
     // было / стало
     if (this.source && (o.kind === "pdf" || o.kind === "encrypted")) {
-      const sw = el(`<div class="seg rv-ba"><button data-m="before">Было</button><button data-m="after">Стало</button></div>`);
+      const sw = el(`<div class="seg rv-ba"><button data-m="before">${t("rv.before")}</button><button data-m="after">${t("rv.after")}</button></div>`);
       $$("button", sw).forEach((b) => {
         b.classList.toggle("on", b.dataset.m === this.mode);
         b.addEventListener("click", () => { this.mode = b.dataset.m; this.render(); });
@@ -382,39 +397,38 @@ class ResultView {
     } else if (o.kind === "zip") {
       const list = (o.entries || []).map((n) => `<li>${escapeHtml(n)}</li>`).join("");
       this.body.appendChild(el(`<div class="rv-zip">${svgIcon("zip", 26)}
-        <div><b>Архив из ${o.count} файлов</b><ul>${list}</ul>
-        ${o.count > (o.entries || []).length ? `<div class="opt-hint">…и ещё ${o.count - o.entries.length}</div>` : ""}</div></div>`));
+        <div><b>${t("rv.zip_title", { n: o.count })}</b><ul>${list}</ul>
+        ${o.count > (o.entries || []).length ? `<div class="opt-hint">${t("rv.zip_more", { n: o.count - o.entries.length })}</div>` : ""}</div></div>`));
     } else if (o.kind === "encrypted") {
       this.body.appendChild(el(`<div class="rv-locked">${svgIcon("lock_done", 34)}
-        <div><b>Файл будет защищён паролем</b>
-        <div class="opt-hint">Содержимое зашифровано — открыть можно только с паролем.
-        Переключитесь на «Было», чтобы проверить исходные страницы.</div></div></div>`));
+        <div><b>${t("rv.locked_title")}</b>
+        <div class="opt-hint">${t("rv.locked_hint")}</div></div></div>`));
     } else if (o.kind === "office" && !o.id) {
       this.body.appendChild(el(`<div class="rv-empty">${svgIcon(state.tool, 28)}
-        <div>Файл <b>${escapeHtml(o.name)}</b> будет создан.<br>
-        <span class="opt-hint">Для показа страниц нужен LibreOffice (Настройки → Компоненты)</span></div></div>`));
+        <div>${t("rv.office_hint", { name: escapeHtml(o.name) })}<br>
+        <span class="opt-hint">${t("rv.office_need_lo")}</span></div></div>`));
     } else if (o.kind === "pdf" || o.kind === "image" || o.kind === "office") {
       this.renderPages(o);
     } else {
       this.body.appendChild(el(`<div class="rv-empty">${svgIcon("doc", 28)}
-        <div>Будет создан файл <b>${escapeHtml(o.name)}</b></div></div>`));
+        <div>${t("rv.will_create", { name: escapeHtml(o.name) })}</div></div>`));
     }
 
     // подпись под просмотром
     const parts = [];
     if (o.size != null) parts.push(fmtSize(o.size));
-    if (o.pages) parts.push(`${o.pages} стр.`);
+    if (o.pages) parts.push(t("rv.pages_short", { n: o.pages }));
     if (state.tool === "compress" && d.in_size && o.size) {
       const pct = Math.max(0, 100 - (o.size / d.in_size) * 100).toFixed(0);
-      parts.push(`<b class="good">меньше на ${pct}%</b>`);
+      parts.push(`<b class="good">${t("rv.smaller", { pct })}</b>`);
     }
     this.foot.innerHTML = `<span class="rv-name">${escapeHtml(o.name)}</span>
       <span class="rv-meta">${parts.join(" · ")}</span>`;
     if (d.trimmed) {
-      this.foot.appendChild(el(`<div class="rv-note">Предпросмотр по первым ${d.trim_pages} страницам — так быстрее. Кнопка «Выполнить» обработает весь документ.</div>`));
+      this.foot.appendChild(el(`<div class="rv-note">${t("rv.trimmed", { n: d.trim_pages })}</div>`));
     }
     if (o.text_head && ["ocr", "redact", "pdf_to_text"].includes(state.tool)) {
-      this.foot.appendChild(el(`<div class="rv-note">Текст в файле: «${escapeHtml(o.text_head.slice(0, 150))}…»</div>`));
+      this.foot.appendChild(el(`<div class="rv-note">${t("rv.text_in_file", { text: escapeHtml(o.text_head.slice(0, 150)) })}</div>`));
     }
   }
 
@@ -422,10 +436,10 @@ class ResultView {
     const showingBefore = this.mode === "before" && this.source;
     const fid = showingBefore ? this.source.id : o.id;
     const total = showingBefore ? (this.source.pages || 1) : (o.pages || 1);
-    if (!fid) return this.body.appendChild(el(`<div class="rv-empty">Нет предпросмотра</div>`));
+    if (!fid) return this.body.appendChild(el(`<div class="rv-empty">${t("rv.no_preview")}</div>`));
     this.page = Math.min(this.page, total - 1);
 
-    const stage = el(`<div class="rv-stage"><img alt="Страница ${this.page + 1}"></div>`);
+    const stage = el(`<div class="rv-stage"><img alt="${t("rv.page_of", { n: this.page + 1, total })}"></div>`);
     const img = $("img", stage);
     img.src = `/api/thumb/${fid}?page=${this.page}&w=760`;
     img.addEventListener("click", () => openLightbox(fid, this.page, total));
@@ -434,7 +448,7 @@ class ResultView {
     if (total > 1) {
       const nav = el(`<div class="rv-nav">
         <button ${this.page === 0 ? "disabled" : ""}>‹</button>
-        <span>Страница ${this.page + 1} из ${total}</span>
+        <span>${t("rv.page_of", { n: this.page + 1, total })}</span>
         <button ${this.page >= total - 1 ? "disabled" : ""}>›</button></div>`);
       const [prev, next] = $$("button", nav);
       prev.addEventListener("click", () => { this.page--; this.render(); });
@@ -462,7 +476,7 @@ function openLightbox(fid, page, total) {
   let cur = page;
   const load = () => {
     img.src = `/api/thumb/${fid}?page=${cur}&w=1500`;
-    $("#lb-label").textContent = `Страница ${cur + 1} из ${total}`;
+    $("#lb-label").textContent = t("rv.page_of", { n: cur + 1, total });
     $("#lb-prev").disabled = cur === 0;
     $("#lb-next").disabled = cur >= total - 1;
   };
@@ -497,8 +511,7 @@ class PreviewController {
     this.ctrl = ctrl;
     const my = ++this.token;
     this.view.setSource(state.files[0] || null);
-    this.view.loading(HEAVY_PREVIEW.has(state.tool)
-      ? "Считаю результат, это может занять несколько секунд…" : "Готовлю предпросмотр…");
+    this.view.loading(t(HEAVY_PREVIEW.has(state.tool) ? "rv.loading_heavy" : "rv.loading"));
     try {
       let o;
       try { o = this.collect(); }
@@ -520,22 +533,22 @@ class PreviewController {
 
 /* ─────────── Открытие инструмента ─────────── */
 function openTool(id) {
-  const t = TOOLS[id];
+  const tool = TOOLS[id];
   state.tool = id;
   state.files = [];
   $("#tool-ico").innerHTML = svgIcon(id, 22);
-  $("#tool-ico").style.background = t.ic + "1e";
-  $("#tool-ico").style.color = t.ic;
-  $("#tool-title").textContent = t.n;
-  $("#tool-sub").textContent = t.d;
+  $("#tool-ico").style.background = tool.ic + "1e";
+  $("#tool-ico").style.color = tool.ic;
+  $("#tool-title").textContent = toolName(id);
+  $("#tool-sub").textContent = toolDesc(id);
   show("tool");
 
   if (state.pendingFiles.length) {
     const ok = state.pendingFiles.filter((f) => {
       const ext = "." + f.name.split(".").pop().toLowerCase();
-      return t.accept.includes(ext);
+      return tool.accept.includes(ext);
     });
-    if (ok.length) state.files = (t.multi || t.min > 1) ? ok : [ok[0]];
+    if (ok.length) state.files = (tool.multi || tool.min > 1) ? ok : [ok[0]];
     state.pendingFiles = [];
   }
   renderToolBody();
@@ -543,41 +556,41 @@ function openTool(id) {
 $("#tool-back").addEventListener("click", () => show("tools"));
 
 function renderToolBody() {
-  const t = TOOLS[state.tool];
+  const tool = TOOLS[state.tool];
   const body = $("#tool-body");
   const actions = $("#tool-actions");
   body.innerHTML = "";
   actions.innerHTML = "";
 
   // Шаг 1 — файлы ещё не выбраны
-  if (!state.files.length && !t.filesOptional) {
+  if (!state.files.length && !tool.filesOptional) {
     const dz = el(`<div class="dropzone big"><div class="dz-ico">${svgIcon(state.tool, 34)}</div>
-      <button class="btn">Выбрать файлы</button>
-      <div class="dz-note">или перетащите сюда${t.min === 2 ? " — нужно минимум 2 файла" : ""}<br>
-      <span class="dz-formats">Поддерживается: ${t.accept.replace(/\./g, " ").toUpperCase().trim()}</span></div></div>`);
-    dz.addEventListener("click", () => pickFiles(t.accept, t.multi || t.min > 1, onToolFiles));
+      <button class="btn">${t("file.choose")}</button>
+      <div class="dz-note">${t(tool.min === 2 ? "file.drop_min2" : "file.drop")}<br>
+      <span class="dz-formats">${t("file.formats", { list: tool.accept.replace(/\./g, " ").toUpperCase().trim() })}</span></div></div>`);
+    dz.addEventListener("click", () => pickFiles(tool.accept, tool.multi || tool.min > 1, onToolFiles));
     setupDrop(dz, onToolFiles);
     body.appendChild(dz);
     return;
   }
 
-  if (t.view === "organize") return renderOrganize(body, actions);
-  if (t.view === "crop") return renderCrop(body, actions);
-  if (t.view === "sign") return renderSign(body, actions);
-  if (t.view === "edit") return renderEdit(body, actions);
-  if (t.view === "redact") return renderRedact(body, actions);
-  if (t.view === "metadata") return renderMetadata(body, actions);
+  if (tool.view === "organize") return renderOrganize(body, actions);
+  if (tool.view === "crop") return renderCrop(body, actions);
+  if (tool.view === "sign") return renderSign(body, actions);
+  if (tool.view === "edit") return renderEdit(body, actions);
+  if (tool.view === "redact") return renderRedact(body, actions);
+  if (tool.view === "metadata") return renderMetadata(body, actions);
 
   // Стандартная раскладка: слева файлы и настройки, справа живой результат
   const layout = el(`<div class="tool-layout"><div class="tool-main"></div><aside class="tool-side"></aside></div>`);
   const main = $(".tool-main", layout), side = $(".tool-side", layout);
   body.appendChild(layout);
 
-  main.appendChild(sectionTitle("1", "Файлы"));
+  main.appendChild(sectionTitle("1", t("step.files")));
   main.appendChild(fileListBox());
   const { panel, collect, asset } = buildOptions(state.tool);
   if (panel) {
-    main.appendChild(sectionTitle("2", "Настройки"));
+    main.appendChild(sectionTitle("2", t("step.options")));
     main.appendChild(panel);
   }
 
@@ -585,10 +598,10 @@ function renderToolBody() {
   const ctrl = new PreviewController(view, { collect: collect || (() => ({})), asset });
   side.appendChild(view.el);
   if (HEAVY_PREVIEW.has(state.tool)) {
-    const b = el(`<button class="btn secondary preview-cta">${svgIcon("eye", 16)} Показать, что получится</button>`);
+    const b = el(`<button class="btn secondary preview-cta">${svgIcon("eye", 16)} ${t("rv.heavy_cta")}</button>`);
     b.addEventListener("click", () => ctrl.run());
     side.appendChild(b);
-    view.idle("Нажмите «Показать, что получится» — операция небыстрая, поэтому запускается вручную");
+    view.idle(t("rv.heavy_idle"));
   }
   if (panel) {
     const kick = () => ctrl.schedule();
@@ -611,18 +624,18 @@ const sectionTitle = (num, text) =>
 
 async function onToolFiles(files) {
   if (!files.length) return;
-  const t = TOOLS[state.tool];
-  toast("Загружаю…");
+  const tool = TOOLS[state.tool];
+  toast(t("file.loading"));
   try {
     const infos = await apiUpload(files);
-    state.files = (t.multi || t.min > 1) ? state.files.concat(infos) : [infos[0]];
-    if (t.max && state.files.length > t.max) state.files = state.files.slice(0, t.max);
+    state.files = (tool.multi || tool.min > 1) ? state.files.concat(infos) : [infos[0]];
+    if (tool.max && state.files.length > tool.max) state.files = state.files.slice(0, tool.max);
     renderToolBody();
-  } catch (e) { toast("Ошибка загрузки: " + e.message); }
+  } catch (e) { toast(t("file.upload_error", { err: e.message })); }
 }
 
 function fileListBox() {
-  const t = TOOLS[state.tool];
+  const tool = TOOLS[state.tool];
   const box = el(`<div></div>`);
   const list = el(`<div class="file-list"></div>`);
   state.files.forEach((f, i) => {
@@ -630,9 +643,9 @@ function fileListBox() {
     const row = el(`<div class="file-row">
       <span class="f-ico">${svgIcon(isDoc ? "doc" : "fileimg", 20)}</span>
       <span class="f-name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span>
-      <span class="f-meta">${f.pages ? f.pages + " стр · " : ""}${fmtSize(f.size)}${f.encrypted ? " · защищён" : ""}</span>
-      <button class="f-del" title="Убрать">✕</button></div>`);
-    if (state.files.length > 1 && (t.multi || t.min > 1)) {
+      <span class="f-meta">${f.pages ? t("file.pages", { n: f.pages }) + " · " : ""}${fmtSize(f.size)}${f.encrypted ? " · " + t("file.encrypted") : ""}</span>
+      <button class="f-del" title="${t("file.remove")}">✕</button></div>`);
+    if (state.files.length > 1 && (tool.multi || tool.min > 1)) {
       row.setAttribute("draggable", "true");
       row.classList.add("draggable");
       row.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", i); row.classList.add("dragging"); });
@@ -654,29 +667,30 @@ function fileListBox() {
     list.appendChild(row);
   });
   box.appendChild(list);
-  if (t.multi || t.min > 1) {
-    const add = el(`<button class="btn secondary small add-files">+ Добавить файлы</button>`);
-    add.addEventListener("click", () => pickFiles(t.accept, true, onToolFiles));
+  if (tool.multi || tool.min > 1) {
+    const add = el(`<button class="btn secondary small add-files">${t("file.add")}</button>`);
+    add.addEventListener("click", () => pickFiles(tool.accept, true, onToolFiles));
     box.appendChild(add);
     if (state.files.length > 1)
-      box.appendChild(el(`<div class="opt-hint">Порядок можно менять перетаскиванием</div>`));
+      box.appendChild(el(`<div class="opt-hint">${t("file.reorder")}</div>`));
   }
   return box;
 }
 
 /* ─────────── Кнопка запуска и результат ─────────── */
-function runButton(runFn, label = "Выполнить") {
+function runButton(runFn, label = null) {
+  label = label || t("run.go");
   const btn = el(`<button class="btn run-btn">${label}</button>`);
   btn.addEventListener("click", async () => {
     if (state.running) return;
-    const t = TOOLS[state.tool];
-    if (t.min && state.files.length < t.min) return toast(`Нужно минимум ${t.min} файла`);
+    const tool = TOOLS[state.tool];
+    if (tool.min && state.files.length < tool.min) return toast(t("run.min_files", { n: tool.min }));
     state.running = true;
     btn.disabled = true;
-    btn.innerHTML = `<span class="spinner tiny"></span> Обработка…`;
+    btn.innerHTML = `<span class="spinner tiny"></span> ${t("run.working")}`;
     const t0 = Date.now();
     const timer = setInterval(() => {
-      btn.innerHTML = `<span class="spinner tiny"></span> Обработка… ${Math.round((Date.now() - t0) / 1000)} c`;
+      btn.innerHTML = `<span class="spinner tiny"></span> ${t("run.working_sec", { sec: Math.round((Date.now() - t0) / 1000) })}`;
     }, 500);
     try {
       const res = await runFn();
@@ -695,7 +709,7 @@ function runButton(runFn, label = "Выполнить") {
 
 function showRunError(msg) {
   $$("#done-modal .error-box").forEach((x) => x.remove());
-  toast("Не получилось: " + msg, 5000);
+  toast(t("run.failed", { err: msg }), 5000);
   const body = $("#tool-body");
   $$(".error-box", body).forEach((x) => x.remove());
   const box = el(`<div class="error-box">${escapeHtml(msg)}</div>`);
@@ -707,9 +721,9 @@ function showResult(res) {
   const m = $("#done-modal");
   const body = $("#done-body");
   body.innerHTML = "";
-  $("#done-title").textContent = `Готово за ${res.duration} c`;
+  $("#done-title").textContent = t("run.done", { sec: res.duration });
 
-  const view = new ResultView({ title: "Что получилось", compact: true });
+  const view = new ResultView({ title: t("rv.result"), compact: true });
   view.setSource(state.files[0] || null);
   view.show({ outputs: res.outputs, in_size: res.in_size, more: 0 });
   body.appendChild(view.el);
@@ -719,9 +733,9 @@ function showResult(res) {
     const row = el(`<div class="out-row"><span class="o-ico">${svgIcon("check", 19)}</span>
       <span class="o-name">${escapeHtml(o.name)}</span>
       <span class="f-meta">${fmtSize(o.size)}</span></div>`);
-    const open = el(`<button class="btn secondary small">Открыть</button>`);
+    const open = el(`<button class="btn secondary small">${t("run.open")}</button>`);
     open.addEventListener("click", () => apiJSON("/api/openfile", "POST", { path: o.path }));
-    const rev = el(`<button class="btn secondary small">Показать в папке</button>`);
+    const rev = el(`<button class="btn secondary small">${t("run.reveal")}</button>`);
     rev.addEventListener("click", () => apiJSON("/api/reveal", "POST", { path: o.path }));
     row.append(open, rev);
     list.appendChild(row);
@@ -730,6 +744,7 @@ function showResult(res) {
   m.classList.add("open");
 }
 $("#done-close").addEventListener("click", () => $("#done-modal").classList.remove("open"));
+$("#done-close2").addEventListener("click", () => $("#done-modal").classList.remove("open"));
 $("#done-new").addEventListener("click", () => {
   $("#done-modal").classList.remove("open");
   state.files = [];
@@ -747,26 +762,24 @@ function buildOptions(tool) {
 
   switch (tool) {
     case "merge": {
-      const name = add("Имя итогового файла", mkInput("text", "объединено.pdf"));
-      return { panel: p, collect: () => ({ filename: name.value || "объединено.pdf" }) };
+      const dflt = LANG === "ru" ? "объединено.pdf" : "merged.pdf";
+      const name = add(t("o.filename"), mkInput("text", dflt));
+      return { panel: p, collect: () => ({ filename: name.value || dflt }) };
     }
     case "split": {
-      const mode = add("Режим", mkSeg([["ranges", "Диапазоны"], ["every", "Каждые N"], ["extract", "Извлечь"]], "ranges"));
-      const pages = add("Страницы", mkInput("text", "", { placeholder: "1-3, 4-8, 10" }),
-        "Диапазоны через запятую. Каждый станет отдельным файлом");
-      const every = add("Страниц в части", mkInput("number", 1, { min: 1, style: "min-width:90px" }));
-      const ma = add("Собрать всё обратно в один PDF", mkSwitch(false));
+      const mode = add(t("o.mode"), mkSeg([["ranges", t("o.mode.ranges")], ["every", t("o.mode.every")], ["extract", t("o.mode.extract")]], "ranges"));
+      const pages = add(t("o.pages"), mkInput("text", "", { placeholder: "1-3, 4-8, 10" }), t("o.split_hint"));
+      const every = add(t("o.per_part"), mkInput("number", 1, { min: 1, style: "min-width:90px" }));
+      const ma = add(t("o.merge_after"), mkSwitch(false));
       return { panel: p, collect: () => ({ mode: segVal(mode), pages: pages.value,
         every: +every.value || 1, merge_after: ma.querySelector("input").checked }) };
     }
     case "remove_pages": {
-      const pages = add("Удалить страницы", mkInput("text", "", { placeholder: "2, 5-7" }),
-        "Остальные останутся на месте");
+      const pages = add(t("o.remove"), mkInput("text", "", { placeholder: "2, 5-7" }), t("o.remove_hint"));
       return { panel: p, collect: () => ({ pages: pages.value }) };
     }
     case "compress": {
-      const lvl = add("Степень сжатия", mkSeg([["low", "Слабая"], ["recommended", "Рекомендуемая"], ["extreme", "Максимальная"]], S.compress_level || "recommended"),
-        "Максимальная сильнее ужимает картинки");
+      const lvl = add(t("o.level"), mkSeg([["low", t("o.low")], ["recommended", t("o.recommended")], ["extreme", t("o.extreme")]], S.compress_level || "recommended"), t("o.compress_hint"));
       return { panel: p, collect: () => ({ level: segVal(lvl) }) };
     }
     case "repair": case "flatten": case "office_to_pdf": case "extract_images":
@@ -776,14 +789,12 @@ function buildOptions(tool) {
     case "ocr": {
       const langs = S.ocr_langs || ["rus", "eng"];
       const avail = state.ocrLangs || ["rus", "eng"];
-      const names = { rus: "Русский", eng: "Английский", uzb: "Узбекский", kaz: "Казахский",
-        deu: "Немецкий", fra: "Французский", spa: "Испанский", ukr: "Украинский", tur: "Турецкий" };
       const boxes = {};
-      for (const code of avail.filter((c) => names[c]).slice(0, 6)) {
-        boxes[code] = add(names[code], mkSwitch(langs.includes(code)));
+      for (const code of avail.filter((c) => OCR_LANG_KEYS.includes(c)).slice(0, 6)) {
+        boxes[code] = add(t("lang." + code), mkSwitch(langs.includes(code)));
       }
-      const force = add("Распознать заново", mkSwitch(false), "Даже если текстовый слой уже есть");
-      const deskew = add("Выровнять перекос", mkSwitch(true));
+      const force = add(t("o.force_ocr"), mkSwitch(false), t("o.force_ocr_hint"));
+      const deskew = add(t("o.deskew"), mkSwitch(true));
       return { panel: p, collect: () => ({
         langs: Object.keys(boxes).filter((c) => boxes[c].querySelector("input").checked),
         force: force.querySelector("input").checked,
@@ -791,46 +802,48 @@ function buildOptions(tool) {
       }) };
     }
     case "images_to_pdf": {
-      const size = add("Размер страницы", mkSeg([["A4", "A4"], ["letter", "Letter"], ["fit", "По фото"]], "A4"));
-      const orient = add("Ориентация", mkSeg([["portrait", "Книжная"], ["landscape", "Альбомная"]], "portrait"));
-      const margin = add("Поля, мм", mkInput("number", 10, { min: 0, max: 50, style: "min-width:90px" }));
-      const merge = add("Все фото в один PDF", mkSwitch(true));
+      const size = add(t("o.page_size"), mkSeg([["A4", "A4"], ["letter", "Letter"], ["fit", t("o.fit_photo")]], "A4"));
+      const orient = add(t("o.orientation"), mkSeg([["portrait", t("o.portrait")], ["landscape", t("o.landscape")]], "portrait"));
+      const margin = add(t("o.margin"), mkInput("number", 10, { min: 0, max: 50, style: "min-width:90px" }));
+      const merge = add(t("o.merge_images"), mkSwitch(true));
       return { panel: p, collect: () => ({
         page_size: segVal(size), orientation: segVal(orient),
         margin: +margin.value || 0, merge: merge.querySelector("input").checked,
       }) };
     }
     case "html_to_pdf": {
-      const url = add("Адрес страницы", mkInput("text", "", { placeholder: "wikipedia.org" }),
-        "Или добавьте HTML-файлы — можно и то и другое");
+      const url = add(t("o.url"), mkInput("text", "", { placeholder: "wikipedia.org" }), t("o.url_hint"));
       return { panel: p, collect: () => ({ url: url.value.trim() }) };
     }
     case "pdf_to_images": {
-      const fmt = add("Формат", mkSeg([["jpg", "JPG"], ["png", "PNG"]], "jpg"));
-      const dpi = add("Качество, DPI", mkSeg([["100", "100"], ["150", "150"], ["300", "300"]], "150"));
-      const pages = add("Страницы", mkInput("text", "", { placeholder: "все" }));
+      const fmt = add(t("o.format"), mkSeg([["jpg", "JPG"], ["png", "PNG"]], "jpg"));
+      const dpi = add(t("o.dpi"), mkSeg([["100", "100"], ["150", "150"], ["300", "300"]], "150"));
+      const pages = add(t("o.pages"), mkInput("text", "", { placeholder: t("o.pages_all") }));
       return { panel: p, collect: () => ({ format: segVal(fmt), dpi: +segVal(dpi), pages: pages.value }) };
     }
     case "pdf_to_pdfa": {
-      const lvl = add("Уровень соответствия", mkSeg([["1b", "PDF/A-1b"], ["2b", "PDF/A-2b"], ["3b", "PDF/A-3b"]], S.pdfa_level || "2b"));
+      const lvl = add(t("o.conformance"), mkSeg([["1b", "PDF/A-1b"], ["2b", "PDF/A-2b"], ["3b", "PDF/A-3b"]], S.pdfa_level || "2b"));
       return { panel: p, collect: () => ({ level: segVal(lvl) }) };
     }
     case "rotate": {
-      const angle = add("Угол", mkSeg([["90", "90° вправо"], ["180", "180°"], ["270", "90° влево"]], "90"));
-      const apply = add("Применить к", mkSeg([["all", "Всем"], ["odd", "Нечётным"], ["even", "Чётным"], ["range", "Выбранным"]], "all"));
-      const pages = add("Страницы", mkInput("text", "", { placeholder: "1-3" }));
+      const angle = add(t("o.angle"), mkSeg([["90", t("o.right90")], ["180", t("o.deg180")], ["270", t("o.left90")]], "90"));
+      const apply = add(t("o.apply_to"), mkSeg([["all", t("o.all")], ["odd", t("o.odd")], ["even", t("o.even")], ["range", t("o.selected")]], "all"));
+      const pages = add(t("o.pages"), mkInput("text", "", { placeholder: "1-3" }));
       return { panel: p, collect: () => ({ angle: +segVal(angle), apply: segVal(apply), pages: pages.value }) };
     }
     case "page_numbers": {
-      const pos = add("Положение", mkPosGrid("bc"));
-      const fmt = add("Формат", mkSelect([["{n}", "1"], ["{n} из {total}", "1 из N"], ["Стр. {n}", "Стр. 1"], ["— {n} —", "— 1 —"]], "{n}"));
-      const font = add("Шрифт", mkSelect([["arial", "Arial"], ["times", "Times New Roman"], ["courier", "Courier"], ["verdana", "Verdana"], ["georgia", "Georgia"]], "arial"));
-      const size = add("Размер", mkInput("number", 12, { min: 6, max: 48, style: "min-width:90px" }));
-      const start = add("Начать с числа", mkInput("number", 1, { min: 1, style: "min-width:90px" }));
-      const color = add("Цвет", mkInput("color", "#000000"));
-      const pages = add("Страницы", mkInput("text", "", { placeholder: "все" }));
-      const cover = add("Пропустить обложку", mkSwitch(false), "Первая страница без номера");
-      const facing = add("Зеркально для разворотов", mkSwitch(false), "Номера снаружи, как в книге");
+      const pos = add(t("o.position"), mkPosGrid("bc"));
+      const numFormats = LANG === "ru"
+        ? [["{n}", "1"], ["{n} из {total}", "1 из N"], ["Стр. {n}", "Стр. 1"], ["— {n} —", "— 1 —"]]
+        : [["{n}", "1"], ["{n} of {total}", "1 of N"], ["Page {n}", "Page 1"], ["— {n} —", "— 1 —"]];
+      const fmt = add(t("o.number_format"), mkSelect(numFormats, numFormats[0][0]));
+      const font = add(t("o.font"), mkSelect(FONT_CHOICES, "arial"));
+      const size = add(t("o.size"), mkInput("number", 12, { min: 6, max: 48, style: "min-width:90px" }));
+      const start = add(t("o.start_from"), mkInput("number", 1, { min: 1, style: "min-width:90px" }));
+      const color = add(t("o.color"), mkInput("color", "#000000"));
+      const pages = add(t("o.pages"), mkInput("text", "", { placeholder: t("o.pages_all") }));
+      const cover = add(t("o.skip_cover"), mkSwitch(false), t("o.skip_cover_hint"));
+      const facing = add(t("o.facing"), mkSwitch(false), t("o.facing_hint"));
       return { panel: p, collect: () => ({
         position: $("button.on", pos)?.dataset.v || "bc", format: fmt.value, font: font.value,
         size: +size.value || 12, start: +start.value || 1, color: color.value, pages: pages.value,
@@ -839,26 +852,26 @@ function buildOptions(tool) {
       }) };
     }
     case "watermark": {
-      const mode = add("Тип", mkSeg([["text", "Текст"], ["image", "Картинка"]], "text"));
-      const text = add("Текст", mkInput("text", S.watermark_text || "КОНФИДЕНЦИАЛЬНО"));
+      const mode = add(t("o.type"), mkSeg([["text", t("o.text")], ["image", t("o.image")]], "text"));
+      const text = add(t("o.text"), mkInput("text", wmText(S.watermark_text)));
       let imgFile = null;
-      const pick = el(`<button class="btn secondary small">Выбрать картинку…</button>`);
+      const pick = el(`<button class="btn secondary small">${t("o.pick_image")}</button>`);
       pick.addEventListener("click", () => pickFiles(IMG_ACCEPT, false, (fs) => {
         imgFile = fs[0];
-        pick.textContent = imgFile ? imgFile.name : "Выбрать картинку…";
+        pick.textContent = imgFile ? imgFile.name : t("o.pick_image");
         pick.dispatchEvent(new Event("change", { bubbles: true }));
       }));
-      add("Файл картинки", pick);
-      const font = add("Шрифт", mkSelect([["arial", "Arial"], ["times", "Times New Roman"], ["courier", "Courier"], ["verdana", "Verdana"], ["georgia", "Georgia"]], "arial"));
-      const style = add("Начертание", mkSeg([["", "Обычный"], ["bold", "Жирный"], ["italic", "Курсив"]], "bold"));
-      const size = add("Размер", mkInput("number", 48, { min: 8, max: 200, style: "min-width:90px" }));
-      const color = add("Цвет", mkInput("color", "#d53f4a"));
-      const op = add("Прозрачность", mkSelect([["0.15", "15%"], ["0.25", "25%"], ["0.5", "50%"], ["0.8", "80%"], ["1", "Без прозрачности"]], "0.25"));
-      const rot = add("Поворот, °", mkInput("number", 45, { min: 0, max: 360, style: "min-width:90px" }));
-      const pos = add("Положение", mkPosGrid("mc"));
-      const mosaic = add("Мозаикой по всей странице", mkSwitch(false));
-      const layer = add("Слой", mkSeg([["over", "Поверх"], ["under", "Под текстом"]], "over"));
-      const pages = add("Страницы", mkInput("text", "", { placeholder: "все" }));
+      add(t("o.image_file"), pick);
+      const font = add(t("o.font"), mkSelect(FONT_CHOICES, "arial"));
+      const style = add(t("o.style"), mkSeg([["", t("o.regular")], ["bold", t("o.bold")], ["italic", t("o.italic")]], "bold"));
+      const size = add(t("o.size"), mkInput("number", 48, { min: 8, max: 200, style: "min-width:90px" }));
+      const color = add(t("o.color"), mkInput("color", "#d53f4a"));
+      const op = add(t("o.opacity"), mkSelect([["0.15", "15%"], ["0.25", "25%"], ["0.5", "50%"], ["0.8", "80%"], ["1", t("o.opaque")]], "0.25"));
+      const rot = add(t("o.rotation"), mkInput("number", 45, { min: 0, max: 360, style: "min-width:90px" }));
+      const pos = add(t("o.position"), mkPosGrid("mc"));
+      const mosaic = add(t("o.mosaic"), mkSwitch(false));
+      const layer = add(t("o.layer"), mkSeg([["over", t("o.over")], ["under", t("o.under")]], "over"));
+      const pages = add(t("o.pages"), mkInput("text", "", { placeholder: t("o.pages_all") }));
       return {
         panel: p,
         collect: () => ({
@@ -873,19 +886,19 @@ function buildOptions(tool) {
       };
     }
     case "protect": {
-      const pw = add("Пароль", mkInput("password", "", { placeholder: "обязательно" }));
-      const pw2 = add("Повторите пароль", mkInput("password", ""));
-      const pr = add("Разрешить печать", mkSwitch(true));
-      const cp = add("Разрешить копирование текста", mkSwitch(false));
+      const pw = add(t("o.password"), mkInput("password", "", { placeholder: t("o.password_required") }));
+      const pw2 = add(t("o.password_repeat"), mkInput("password", ""));
+      const pr = add(t("o.allow_print"), mkSwitch(true));
+      const cp = add(t("o.allow_copy"), mkSwitch(false));
       return { panel: p, collect: () => {
-        if (!pw.value) throw new Error("Укажите пароль");
-        if (pw.value !== pw2.value) throw new Error("Пароли не совпадают");
+        if (!pw.value) throw new Error(t("o.err_password"));
+        if (pw.value !== pw2.value) throw new Error(t("o.err_password_match"));
         return { password: pw.value, allow_print: pr.querySelector("input").checked,
                  allow_copy: cp.querySelector("input").checked };
       } };
     }
     case "unlock": {
-      const pw = add("Пароль файла", mkInput("password", "", { placeholder: "если требуется" }));
+      const pw = add(t("o.file_password"), mkInput("password", "", { placeholder: t("o.if_needed") }));
       return { panel: p, collect: () => ({ password: pw.value }) };
     }
     default: return { panel: null, collect: () => ({}) };
@@ -896,19 +909,18 @@ function buildOptions(tool) {
 function renderOrganize(body, actions) {
   const f = state.files[0];
   let order = Array.from({ length: f.pages || 0 }, (_, i) => ({ page: i, rotation: 0 }));
-  body.appendChild(el(`<div class="editor-hint">Перетаскивайте страницы мышью, поворачивайте и удаляйте.
-    Сетка ниже — это и есть будущий документ, страница за страницей.</div>`));
+  body.appendChild(el(`<div class="editor-hint">${t("ed.organize_hint")}</div>`));
   const grid = el(`<div class="page-grid"></div>`);
   const counter = el(`<div class="opt-hint org-count"></div>`);
 
   function draw() {
     grid.innerHTML = "";
-    counter.textContent = `В итоговом документе будет страниц: ${order.length} (было ${f.pages})`;
+    counter.textContent = t("ed.org_count", { now: order.length, was: f.pages });
     order.forEach((item, idx) => {
       const cell = el(`<div class="page-cell" draggable="true">
         <img src="/api/thumb/${f.id}?page=${item.page}&w=220" style="transform:rotate(${item.rotation}deg)">
-        <div class="p-num">${idx + 1} <span>(была ${item.page + 1})</span></div>
-        <div class="p-actions"><button title="Повернуть">↻</button><button title="Удалить">✕</button></div></div>`);
+        <div class="p-num">${idx + 1} <span>${t("ed.was_page", { n: item.page + 1 })}</span></div>
+        <div class="p-actions"><button title="${t("ed.rotate")}">↻</button><button title="${t("ed.delete")}">✕</button></div></div>`);
       const [rotB, delB] = $$("button", cell);
       rotB.addEventListener("click", () => { item.rotation = (item.rotation + 90) % 360; draw(); });
       delB.addEventListener("click", () => { order.splice(idx, 1); draw(); });
@@ -930,19 +942,19 @@ function renderOrganize(body, actions) {
   body.append(counter, grid);
   actions.appendChild(previewButton(() => ({ order })));
   actions.appendChild(runButton(() => {
-    if (!order.length) throw new Error("Не осталось ни одной страницы");
+    if (!order.length) throw new Error(t("ed.no_pages"));
     return apiRun("organize", [f.id], { order });
-  }, "Сохранить порядок"));
+  }, t("ed.save_order")));
 }
 
 /* Кнопка «Предпросмотр» для инструментов с холстом — открывает окно с результатом */
 function previewButton(collect, asset) {
-  const b = el(`<button class="btn secondary">${svgIcon("eye", 16)} Предпросмотр</button>`);
+  const b = el(`<button class="btn secondary">${svgIcon("eye", 16)} ${t("btn.preview")}</button>`);
   b.addEventListener("click", async () => {
     const m = $("#preview-modal");
     const box = $("#preview-body");
     box.innerHTML = "";
-    const view = new ResultView({ title: "Так будет выглядеть результат", compact: true });
+    const view = new ResultView({ title: t("rv.editor_title"), compact: true });
     view.setSource(state.files[0] || null);
     box.appendChild(view.el);
     m.classList.add("open");
@@ -1111,12 +1123,11 @@ function renderSign(body, actions) {
   const wrap = el(`<div class="editor-wrap"></div>`);
   const side = el(`<div class="editor-side">
     <div class="options-panel" style="margin-top:0">
-      <div class="opt-title">Подпись</div>
-      <button class="btn" id="sig-make" style="width:100%">Создать подпись</button>
+      <div class="opt-title">${t("ed.signature")}</div>
+      <button class="btn" id="sig-make" style="width:100%">${t("ed.make_signature")}</button>
       <div id="sig-preview" class="sig-preview"></div>
-      <button class="btn secondary small" id="sig-place" style="width:100%" disabled>Поставить на страницу</button>
-      <div class="opt-hint" style="margin-top:10px">Подпись можно двигать и растягивать.
-      Ставьте её на нужные страницы, потом нажмите «Подписать».</div>
+      <button class="btn secondary small" id="sig-place" style="width:100%" disabled>${t("ed.place_signature")}</button>
+      <div class="opt-hint" style="margin-top:10px">${t("ed.sign_hint")}</div>
     </div></div>`);
   wrap.appendChild(side);
   const editor = new StageEditor(wrap, f, {});
@@ -1138,12 +1149,12 @@ function renderSign(body, actions) {
   const collect = () => {
     const placements = editor.collect().filter((e) => e.type === "signature")
       .map(({ page, x0, y0, x1, y1 }) => ({ page, x0, y0, x1, y1 }));
-    if (!placements.length) throw new Error("Поставьте подпись хотя бы на одну страницу");
-    if (!sigBlob) throw new Error("Сначала создайте подпись");
+    if (!placements.length) throw new Error(t("ed.err_no_placement"));
+    if (!sigBlob) throw new Error(t("ed.err_no_signature"));
     return { placements };
   };
   actions.appendChild(previewButton(collect, () => sigBlob));
-  actions.appendChild(runButton(() => apiRun("sign", [f.id], collect(), sigBlob), "Подписать"));
+  actions.appendChild(runButton(() => apiRun("sign", [f.id], collect(), sigBlob), t("ed.sign")));
 }
 
 function openSigModal(cb) {
@@ -1204,7 +1215,7 @@ function openSigModal(cb) {
     } else if (drawn) {
       dataUrl = canvas.toDataURL("image/png");
       blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
-    } else return toast("Нарисуйте, напечатайте или загрузите подпись");
+    } else return toast(t("sig.empty"));
     m.classList.remove("open");
     cb(blob, dataUrl);
   };
@@ -1216,20 +1227,20 @@ function renderEdit(body, actions) {
   let mode = null, imgAsset = null, imgAssetUrl = null;
   const wrap = el(`<div class="editor-wrap"></div>`);
   const side = el(`<div class="editor-side"><div class="options-panel" style="margin-top:0">
-    <div class="opt-title">Добавить на страницу</div>
+    <div class="opt-title">${t("ed.add_to_page")}</div>
     <div class="ed-toolbar">
-      <button data-m="text">Текст</button>
-      <button data-m="image">Картинка</button>
-      <button data-m="rect">Рамка</button>
-      <button data-m="ellipse">Овал</button>
-      <button data-m="highlight">Выделение</button>
-      <button data-m="redact-white">Замазка</button>
+      <button data-m="text">${t("o.text")}</button>
+      <button data-m="image">${t("o.image")}</button>
+      <button data-m="rect">${t("ed.frame")}</button>
+      <button data-m="ellipse">${t("ed.oval")}</button>
+      <button data-m="highlight">${t("ed.highlight")}</button>
+      <button data-m="redact-white">${t("ed.whiteout")}</button>
     </div>
-    <div class="opt-row"><label class="opt-label">Текст</label></div>
-    <textarea id="ed-text" rows="2" style="width:100%" placeholder="Введите текст…"></textarea>
-    <div class="opt-row"><label class="opt-label">Размер</label><input id="ed-size" type="number" value="14" min="6" max="96" style="min-width:80px"></div>
-    <div class="opt-row"><label class="opt-label">Цвет</label><input id="ed-color" type="color" value="#e5322d"></div>
-    <div class="opt-hint">Выберите режим и нарисуйте область на странице.</div>
+    <div class="opt-row"><label class="opt-label">${t("o.text")}</label></div>
+    <textarea id="ed-text" rows="2" style="width:100%" placeholder="${t("ed.enter_text")}"></textarea>
+    <div class="opt-row"><label class="opt-label">${t("o.size")}</label><input id="ed-size" type="number" value="14" min="6" max="96" style="min-width:80px"></div>
+    <div class="opt-row"><label class="opt-label">${t("o.color")}</label><input id="ed-color" type="color" value="#e5322d"></div>
+    <div class="opt-hint">${t("ed.draw_hint")}</div>
   </div></div>`);
   wrap.appendChild(side);
 
@@ -1239,12 +1250,12 @@ function renderEdit(body, actions) {
       const color = $("#ed-color", side).value;
       const size = +$("#ed-size", side).value || 14;
       if (mode === "text") {
-        const text = $("#ed-text", side).value.trim() || "Текст";
+        const text = $("#ed-text", side).value.trim() || t("ed.text_default");
         return { type: "text", text, size, color, x0: x, y0: y,
                  x1: x + Math.max(80, text.length * size * 0.55), y1: y + size * 1.6 };
       }
       if (mode === "image") {
-        if (!imgAssetUrl) { toast("Сначала выберите картинку"); return null; }
+        if (!imgAssetUrl) { toast(t("ed.pick_image_first")); return null; }
         return { type: "image", dataUrl: imgAssetUrl, x0: x, y0: y, x1: x + 150, y1: y + 100 };
       }
       const t = mode === "redact-white" ? "rect" : mode;
@@ -1263,7 +1274,7 @@ function renderEdit(body, actions) {
         imgAssetUrl = await new Promise((res) => {
           const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(fs[0]);
         });
-        toast("Теперь нарисуйте область для картинки");
+        toast(t("ed.draw_image_area"));
       });
     }
     mode = mode === b.dataset.m ? null : b.dataset.m;
@@ -1276,11 +1287,11 @@ function renderEdit(body, actions) {
       if (rest.type === "image") rest.asset = "asset";
       return rest;
     });
-    if (!elements.length) throw new Error("Добавьте хотя бы один элемент");
+    if (!elements.length) throw new Error(t("ed.err_no_elements"));
     return { elements };
   };
   actions.appendChild(previewButton(collect, () => imgAsset));
-  actions.appendChild(runButton(() => apiRun("edit", [f.id], collect(), imgAsset), "Сохранить"));
+  actions.appendChild(runButton(() => apiRun("edit", [f.id], collect(), imgAsset), t("o.save")));
 }
 
 /* ─────────── Скрыть данные ─────────── */
@@ -1289,12 +1300,12 @@ function renderRedact(body, actions) {
   let drawOn = false;
   const wrap = el(`<div class="editor-wrap"></div>`);
   const side = el(`<div class="editor-side"><div class="options-panel" style="margin-top:0">
-    <div class="opt-title">Что скрыть</div>
-    <div class="opt-row"><label class="opt-label">Слова и фразы<span class="opt-hint">по одному в строке — найдём на всех страницах</span></label></div>
-    <textarea id="rd-terms" rows="4" style="width:100%" placeholder="Иванов Иван&#10;+7 999 123-45-67"></textarea>
-    <div class="opt-row"><label class="opt-label">Рисовать области мышью</label><span id="rd-draw"></span></div>
-    <div class="opt-row"><label class="opt-label">Очистить метаданные</label><span id="rd-meta"></span></div>
-    <div class="opt-hint">Скрытие необратимо: текст удаляется из файла, а не закрашивается сверху.</div>
+    <div class="opt-title">${t("ed.redact_what")}</div>
+    <div class="opt-row"><label class="opt-label">${t("ed.redact_terms")}<span class="opt-hint">${t("ed.redact_terms_hint")}</span></label></div>
+    <textarea id="rd-terms" rows="4" style="width:100%" placeholder="John Smith&#10;+1 555 123-4567"></textarea>
+    <div class="opt-row"><label class="opt-label">${t("ed.redact_draw")}</label><span id="rd-draw"></span></div>
+    <div class="opt-row"><label class="opt-label">${t("ed.clean_meta")}</label><span id="rd-meta"></span></div>
+    <div class="opt-hint">${t("ed.redact_hint")}</div>
   </div></div>`);
   wrap.appendChild(side);
   const swDraw = mkSwitch(false), swMeta = mkSwitch(true);
@@ -1312,11 +1323,11 @@ function renderRedact(body, actions) {
     const terms = $("#rd-terms", side).value.split("\n").map((s) => s.trim()).filter(Boolean);
     const areas = editor.collect().filter((e) => e.type === "redact")
       .map(({ page, x0, y0, x1, y1 }) => ({ page, x0, y0, x1, y1 }));
-    if (!terms.length && !areas.length) throw new Error("Укажите слова или нарисуйте области");
+    if (!terms.length && !areas.length) throw new Error(t("ed.err_redact_empty"));
     return { terms, areas, clean_metadata: swMeta.querySelector("input").checked };
   };
   actions.appendChild(previewButton(collect));
-  actions.appendChild(runButton(() => apiRun("redact", [f.id], collect()), "Скрыть данные"));
+  actions.appendChild(runButton(() => apiRun("redact", [f.id], collect()), t("ed.redact_go")));
 }
 
 /* ─────────── Обрезка PDF ─────────── */
@@ -1324,9 +1335,9 @@ function renderCrop(body, actions) {
   const f = state.files[0];
   const wrap = el(`<div class="editor-wrap"></div>`);
   const side = el(`<div class="editor-side"><div class="options-panel" style="margin-top:0">
-    <div class="opt-title">Обрезка</div>
-    <div class="opt-hint" style="margin-bottom:10px">Рамка показывает, что останется. Двигайте и растягивайте её.</div>
-    <div class="opt-row"><label class="opt-label">Страницы</label><input id="cr-pages" type="text" placeholder="все" style="min-width:100px"></div>
+    <div class="opt-title">${t("ed.crop")}</div>
+    <div class="opt-hint" style="margin-bottom:10px">${t("ed.crop_hint")}</div>
+    <div class="opt-row"><label class="opt-label">${t("o.pages")}</label><input id="cr-pages" type="text" placeholder="${t("o.pages_all")}" style="min-width:100px"></div>
   </div></div>`);
   wrap.appendChild(side);
   const editor = new StageEditor(wrap, f, {});
@@ -1341,12 +1352,12 @@ function renderCrop(body, actions) {
 
   const collect = () => {
     const rect = editor.collect().find((e) => e.type === "rect");
-    if (!rect) throw new Error("Нет рамки обрезки");
+    if (!rect) throw new Error(t("ed.err_no_frame"));
     return { rect: { x0: rect.x0, y0: rect.y0, x1: rect.x1, y1: rect.y1 },
              ref_w: editor.ptW, ref_h: editor.ptH, pages: $("#cr-pages", side).value };
   };
   actions.appendChild(previewButton(collect));
-  actions.appendChild(runButton(() => apiRun("crop", [f.id], collect()), "Обрезать"));
+  actions.appendChild(runButton(() => apiRun("crop", [f.id], collect()), t("ed.crop_go")));
 }
 
 /* ─────────── Метаданные ─────────── */
@@ -1356,16 +1367,15 @@ async function renderMetadata(body, actions) {
   const layout = el(`<div class="tool-layout"><div class="tool-main"></div><aside class="tool-side"></aside></div>`);
   const main = $(".tool-main", layout), side = $(".tool-side", layout);
   body.appendChild(layout);
-  main.appendChild(sectionTitle("1", "Файл"));
+  main.appendChild(sectionTitle("1", t("step.file")));
   main.appendChild(fileListBox());
-  main.appendChild(sectionTitle("2", "Свойства документа"));
+  main.appendChild(sectionTitle("2", t("step.props")));
   const p = el(`<div class="options-panel"></div>`);
-  const fields = [["title", "Название"], ["author", "Автор"], ["subject", "Тема"],
-                  ["keywords", "Ключевые слова"], ["creator", "Программа"]];
+  const fields = ["title", "author", "subject", "keywords", "creator"];
   const inputs = {};
-  for (const [k, label] of fields) {
+  for (const k of fields) {
     inputs[k] = mkInput("text", metadata[k] || "", { style: "min-width:260px" });
-    p.appendChild(optRow(label, inputs[k]));
+    p.appendChild(optRow(t("o." + k), inputs[k]));
   }
   main.appendChild(p);
 
@@ -1374,12 +1384,12 @@ async function renderMetadata(body, actions) {
     for (const k in inputs) o[k] = inputs[k].value;
     return o;
   };
-  const view = new ResultView({ title: "Что получится", onRefresh: () => ctrl.run() });
+  const view = new ResultView({ onRefresh: () => ctrl.run() });
   const ctrl = new PreviewController(view, { collect });
   side.appendChild(view.el);
   p.addEventListener("input", () => ctrl.schedule());
   ctrl.schedule(200);
-  actions.appendChild(runButton(() => apiRun("metadata", [f.id], collect()), "Сохранить"));
+  actions.appendChild(runButton(() => apiRun("metadata", [f.id], collect()), t("o.save")));
 }
 
 /* ─────────── История ─────────── */
@@ -1388,7 +1398,7 @@ async function renderHistory() {
   const box = $("#hist-list");
   box.innerHTML = "";
   if (!history.length) {
-    box.innerHTML = '<div class="empty-note">История пуста — выполните первую задачу</div>';
+    box.innerHTML = `<div class="empty-note">${t("hist.empty")}</div>`;
     return;
   }
   let lastDay = "";
@@ -1399,15 +1409,15 @@ async function renderHistory() {
       lastDay = day;
       box.appendChild(el(`<div class="hist-day">${day}</div>`));
     }
-    const t = TOOLS[h.tool];
+    const tool = TOOLS[h.tool];
     const row = el(`<div class="hist-row">
       <span class="h-time">${d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}</span>
-      <span class="h-ico" style="color:${t ? t.ic : "var(--muted)"}">${svgIcon(h.tool, 19)}</span>
-      <span class="h-tool">${h.tool_ru || h.tool}<span class="opt-hint">${h.n_files} файл(ов) · ${h.duration ?? "?"} c</span></span>
-      <span class="h-status">Готово</span>
+      <span class="h-ico" style="color:${t ? tool.ic : "var(--muted)"}">${svgIcon(h.tool, 19)}</span>
+      <span class="h-tool">${TOOLS[h.tool] ? toolName(h.tool) : (h.tool_ru || h.tool)}<span class="opt-hint">${t("hist.files", { n: h.n_files, sec: h.duration ?? "?" })}</span></span>
+      <span class="h-status">${t("hist.done")}</span>
       <span class="h-size">${fmtSize(h.size)}</span>
-      <button class="icon-btn" title="Показать в папке">${svgIcon("doc", 17)}</button>
-      <button class="icon-btn" title="Удалить запись">✕</button></div>`);
+      <button class="icon-btn" title="${t("hist.reveal")}">${svgIcon("doc", 17)}</button>
+      <button class="icon-btn" title="${t("hist.delete")}">✕</button></div>`);
     const [revB, delB] = $$(".icon-btn", row);
     revB.addEventListener("click", () => {
       const first = h.outputs?.[0];
@@ -1440,26 +1450,33 @@ async function renderSettings() {
   box.innerHTML = "";
   const save = async (patch) => {
     state.settings = await apiJSON("/api/settings", "POST", patch);
-    toast("Сохранено");
+    toast(t("set.saved"));
   };
 
   if (settingsTab === "general") {
     const p = el(`<div class="options-panel"></div>`);
+    const langSel = mkSelect([["ru", "Русский"], ["en", "English"]], S.lang || "ru");
+    langSel.addEventListener("change", async () => {
+      await save({ lang: langSel.value });
+      setLang(langSel.value);
+      relocalize();
+    });
+    p.appendChild(optRow(t("set.lang"), langSel));
     const dark = mkSwitch(S.dark_mode);
     dark.querySelector("input").addEventListener("change", (e) => {
       document.body.classList.toggle("light", !e.target.checked);
       save({ dark_mode: e.target.checked });
     });
-    p.appendChild(optRow("Тёмная тема", dark));
+    p.appendChild(optRow(t("set.dark"), dark));
     const reveal = mkSwitch(S.reveal_after);
     reveal.querySelector("input").addEventListener("change", (e) => save({ reveal_after: e.target.checked }));
-    p.appendChild(optRow("Открывать папку с результатом", reveal));
+    p.appendChild(optRow(t("set.reveal"), reveal));
     box.appendChild(p);
 
     const p2 = el(`<div class="options-panel">
-      <div class="opt-title">Папка для готовых файлов</div>
+      <div class="opt-title">${t("set.outdir")}</div>
       <div class="opt-row"><span class="path-line">${escapeHtml(S.output_dir)}</span>
-      <button class="btn secondary small">Изменить…</button></div></div>`);
+      <button class="btn secondary small">${t("set.change")}</button></div></div>`);
     $("button", p2).addEventListener("click", async () => {
       const { dir } = await apiJSON("/api/choose_dir", "POST", {});
       if (dir) { await save({ output_dir: dir }); renderSettings(); }
@@ -1467,51 +1484,66 @@ async function renderSettings() {
     box.appendChild(p2);
   } else if (settingsTab === "tools") {
     const p = el(`<div class="options-panel"></div>`);
-    const lvl = mkSeg([["low", "Слабая"], ["recommended", "Рекомендуемая"], ["extreme", "Максимальная"]], S.compress_level);
+    const lvl = mkSeg([["low", t("o.low")], ["recommended", t("o.recommended")], ["extreme", t("o.extreme")]], S.compress_level);
     $$("button", lvl).forEach((b) => b.addEventListener("click", () => save({ compress_level: b.dataset.v })));
-    p.appendChild(optRow("Сжатие по умолчанию", lvl));
-    const wm = mkInput("text", S.watermark_text);
+    p.appendChild(optRow(t("set.compress"), lvl));
+    const wm = mkInput("text", wmText(S.watermark_text));
     wm.addEventListener("change", () => save({ watermark_text: wm.value }));
-    p.appendChild(optRow("Текст водяного знака", wm));
+    p.appendChild(optRow(t("set.wm_text"), wm));
     const pdfa = mkSeg([["1b", "PDF/A-1b"], ["2b", "PDF/A-2b"], ["3b", "PDF/A-3b"]], S.pdfa_level);
     $$("button", pdfa).forEach((b) => b.addEventListener("click", () => save({ pdfa_level: b.dataset.v })));
-    p.appendChild(optRow("Уровень PDF/A", pdfa));
-    const names = { rus: "Русский", eng: "Английский", uzb: "Узбекский", kaz: "Казахский",
-      deu: "Немецкий", fra: "Французский", spa: "Испанский", ukr: "Украинский" };
-    for (const l of (state.ocrLangs || []).filter((x) => names[x])) {
+    p.appendChild(optRow(t("set.pdfa"), pdfa));
+    for (const l of (state.ocrLangs || []).filter((x) => OCR_LANG_KEYS.includes(x))) {
       const sw = mkSwitch((S.ocr_langs || []).includes(l));
       sw.querySelector("input").addEventListener("change", () => {
         const set = new Set(state.settings.ocr_langs || []);
         sw.querySelector("input").checked ? set.add(l) : set.delete(l);
         save({ ocr_langs: [...set] });
       });
-      p.appendChild(optRow("OCR: " + names[l], sw));
+      p.appendChild(optRow(t("set.ocr_lang", { name: t("lang." + l) }), sw));
     }
     box.appendChild(p);
   } else {
     const data = await apiJSON("/api/deps");
     state.deps = data.deps;
     state.ocrLangs = data.ocr_langs;
-    const p = el(`<div class="options-panel"><div class="opt-title">Внешние компоненты</div>
-      <div class="opt-hint" style="margin-bottom:12px">Программа работает офлайн и использует то,
-      что установлено на компьютере. Чего нет — можно поставить одной командой.</div></div>`);
+    const p = el(`<div class="options-panel"><div class="opt-title">${t("set.deps_title")}</div>
+      <div class="opt-hint" style="margin-bottom:12px">${t("set.deps_hint")}</div></div>`);
     for (const d of data.deps) {
       const row = el(`<div class="dep-row ${d.ok ? "ok" : "miss"}">
         <span class="dep-dot"></span>
         <div class="dep-info"><b>${d.name}</b><span class="opt-hint">${d.what}${d.extra ? " · " + escapeHtml(d.extra) : ""}</span>
         ${d.ok ? `<span class="dep-path">${escapeHtml(d.path)}</span>`
                 : `<code class="dep-cmd">${escapeHtml(d.install)}</code>`}</div>
-        <span class="dep-state">${d.ok ? "установлен" : "не найден"}</span></div>`);
+        <span class="dep-state">${t(d.ok ? "set.dep_ok" : "set.dep_missing")}</span></div>`);
       p.appendChild(row);
     }
-    p.appendChild(el(`<div class="opt-hint" style="margin-top:14px">Система: ${data.system.os} ${data.system.release} · Python ${data.system.python} · ${data.system.arch}</div>`));
+    p.appendChild(el(`<div class="opt-hint" style="margin-top:14px">${t("set.system", data.system)}</div>`));
     box.appendChild(p);
   }
+}
+
+/* Перерисовка всего интерфейса после смены языка */
+function relocalize() {
+  applyStaticI18n();
+  document.title = t("app.name");
+  renderHome();
+  if (state.view === "tools") renderCatalog();
+  else if (state.view === "history") renderHistory();
+  else if (state.view === "tool" && state.tool) {
+    $("#tool-title").textContent = toolName(state.tool);
+    $("#tool-sub").textContent = toolDesc(state.tool);
+    renderToolBody();
+  }
+  renderSettings();
 }
 
 /* ─────────── Запуск ─────────── */
 (async function init() {
   state.settings = await apiJSON("/api/settings");
+  setLang(state.settings.lang || "ru");
+  applyStaticI18n();
+  document.title = t("app.name");
   document.body.classList.toggle("light", !state.settings.dark_mode);
   try {
     const d = await apiJSON("/api/deps");

@@ -13,7 +13,18 @@ from pathlib import Path
 
 import uvicorn
 
-APP_NAME = "PDF Мастер"
+APP_NAMES = {"ru": "PDF Мастер", "en": "PDF Master"}
+
+
+def app_name() -> str:
+    """Название окна на языке, выбранном в настройках."""
+    try:
+        from app import config
+        return APP_NAMES.get(config.load_settings().get("lang", "ru"), APP_NAMES["ru"])
+    except Exception:
+        return APP_NAMES["ru"]
+
+
 ROOT = Path(__file__).resolve().parent
 ICON_PNG = ROOT / "assets" / "icon_1024.png"
 ICON_ICO = ROOT / "assets" / "icon.ico"
@@ -38,8 +49,8 @@ def macos_branding() -> None:
         from Foundation import NSBundle
         info = NSBundle.mainBundle().infoDictionary()
         if info is not None:
-            info["CFBundleName"] = APP_NAME
-            info["CFBundleDisplayName"] = APP_NAME
+            info["CFBundleName"] = app_name()
+            info["CFBundleDisplayName"] = app_name()
     except Exception:
         pass
     try:
@@ -71,7 +82,7 @@ def main() -> None:
     macos_branding()
     try:
         import webview
-        window = webview.create_window(APP_NAME, url, width=1360, height=900,
+        window = webview.create_window(app_name(), url, width=1360, height=900,
                                        min_size=(1000, 640))
         if sys.platform.startswith("win") and ICON_ICO.exists():
             try:

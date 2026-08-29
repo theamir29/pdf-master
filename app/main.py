@@ -14,7 +14,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from . import config, env, ops
+from . import config, env, i18n, ops
 
 app = FastAPI(title="PDF Master", docs_url=None, redoc_url=None)
 
@@ -25,22 +25,7 @@ FILES: dict[str, dict] = {}
 # временные папки предпросмотра — держим только последние
 _PREVIEW_DIRS: list[Path] = []
 
-TOOL_NAMES_RU = {
-    "merge": "Объединить PDF", "split": "Разделить PDF",
-    "remove_pages": "Удалить страницы", "organize": "Организовать PDF",
-    "compress": "Сжатие PDF", "repair": "Восстановить PDF", "ocr": "OCR PDF",
-    "images_to_pdf": "Изображение в PDF", "office_to_pdf": "Office в PDF",
-    "pdf_to_images": "PDF в JPG", "extract_images": "Извлечь изображения",
-    "pdf_to_word": "PDF в Word", "pdf_to_text": "PDF в текст",
-    "pdf_to_markdown": "PDF в Markdown", "html_to_pdf": "HTML в PDF",
-    "pdf_to_pptx": "PDF в PowerPoint", "pdf_to_excel": "PDF в Excel",
-    "pdf_to_pdfa": "PDF в PDF/A", "rotate": "Повернуть PDF",
-    "page_numbers": "Номера страниц", "watermark": "Водяной знак",
-    "crop": "Обрезка PDF", "edit": "Редактировать PDF", "metadata": "Метаданные",
-    "protect": "Защитить PDF", "unlock": "Разблокировать PDF",
-    "sign": "Подписать PDF", "redact": "Скрыть данные", "compare": "Сравнение PDF",
-    "flatten": "Свести PDF",
-}
+
 
 # Медленные операции: для предпросмотра берём только первые страницы
 SLOW_TOOLS = {"ocr", "pdf_to_word", "pdf_to_pptx", "pdf_to_excel", "pdf_to_pdfa",
@@ -107,7 +92,7 @@ async def upload(files: list[UploadFile] = File(...)):
 def _file(fid: str) -> Path:
     entry = FILES.get(fid)
     if not entry or not entry["path"].exists():
-        raise HTTPException(404, "Файл не найден — загрузите заново")
+        raise HTTPException(404, i18n.t("err.file_gone"))
     return entry["path"]
 
 
@@ -126,7 +111,7 @@ def thumb(fid: str, page: int = 0, w: int = 200, password: str = ""):
         return Response(content=data, media_type="image/png",
                         headers={"Cache-Control": "public, max-age=60"})
     except Exception as e:
-        raise HTTPException(400, f"Не удалось отрисовать страницу: {e}")
+        raise HTTPException(400, i18n.t("err.render_failed", err=e))
 
 
 @app.get("/api/pageinfo/{fid}")
@@ -193,13 +178,13 @@ async def run_tool(tool: str,
                    payload: str = Form(...),
                    asset: UploadFile | None = File(None)):
     if tool not in ops.TOOLS:
-        raise HTTPException(404, "Неизвестный инструмент")
+        raise HTTPException(404, i18n.t("err.unknown_tool"))
     data = json.loads(payload)
     file_ids = data.get("files", [])
     options = data.get("options", {})
     paths = [_file(fid) for fid in file_ids]
     if not paths and tool != "html_to_pdf":
-        raise HTTPException(400, "Не выбраны файлы")
+        raise HTTPException(400, i18n.t("err.no_files"))
 
     extra = {}
     if asset is not None:
@@ -218,18 +203,17 @@ async def run_tool(tool: str,
     except ValueError as e:
         return JSONResponse(status_code=422, content={"error": str(e)})
     except subprocess.TimeoutExpired:
-        return JSONResponse(status_code=504, content={
-            "error": "Обработка заняла слишком много времени и была прервана. "
-                     "Попробуйте файл поменьше или другие настройки."})
+        return JSONResponse(status_code=504,
+                            content={"error": i18n.t("err.timeout")})
     except Exception as e:
         traceback.print_exc()
-        return JSONResponse(status_code=500, content={"error": f"Ошибка: {e}"})
+        return JSONResponse(status_code=500, content={"error": i18n.t("err.generic", err=e)})
 
     render_dir = config.new_workdir()
     out_info = [_describe(p, render_dir, for_preview=False) for p in outputs]
     total = sum(o["size"] for o in out_info)
     config.add_history({
-        "tool": tool, "tool_ru": TOOL_NAMES_RU.get(tool, tool),
+        "tool": tool, "tool_ru": i18n.tool_name(tool),
         "n_files": len(paths), "outputs": [{"name": o["name"], "path": o["path"],
                                             "size": o["size"]} for o in out_info],
         "size": total, "duration": round(time.time() - t0, 1), "status": "ok",
@@ -271,12 +255,12 @@ async def preview_tool(tool: str,
                        asset: UploadFile | None = File(None)):
     """Выполняет инструмент во временную папку и отдаёт то, что получится в итоге."""
     if tool not in ops.TOOLS:
-        raise HTTPException(404, "Неизвестный инструмент")
+        raise HTTPException(404, i18n.t("err.unknown_tool"))
     data = json.loads(payload)
     options = dict(data.get("options") or {})
     paths = [_file(fid) for fid in data.get("files", [])]
     if not paths and tool != "html_to_pdf":
-        raise HTTPException(400, "Не выбраны файлы")
+        raise HTTPException(400, i18n.t("err.no_files"))
 
     workdir = config.new_workdir()
     _PREVIEW_DIRS.append(workdir)
@@ -309,11 +293,10 @@ async def preview_tool(tool: str,
     except ValueError as e:
         return JSONResponse(status_code=422, content={"error": str(e)})
     except subprocess.TimeoutExpired:
-        return JSONResponse(status_code=504, content={
-            "error": "Обработка заняла слишком много времени и была прервана. "
-                     "Попробуйте файл поменьше или другие настройки."})
+        return JSONResponse(status_code=504,
+                            content={"error": i18n.t("err.timeout")})
     except Exception as e:
-        return JSONResponse(status_code=500, content={"error": f"Ошибка: {e}"})
+        return JSONResponse(status_code=500, content={"error": i18n.t("err.generic", err=e)})
     finally:
         config.set_output_override(None)
 
@@ -332,7 +315,7 @@ async def reveal(body: dict):
     if p.exists():
         env.reveal(p)
         return {"ok": True}
-    raise HTTPException(404, "Файл не найден")
+    raise HTTPException(404, i18n.t("err.not_found"))
 
 
 @app.post("/api/openfile")
@@ -341,12 +324,12 @@ async def openfile(body: dict):
     if p.exists():
         env.open_file(p)
         return {"ok": True}
-    raise HTTPException(404, "Файл не найден")
+    raise HTTPException(404, i18n.t("err.not_found"))
 
 
 @app.post("/api/choose_dir")
 def choose_dir():
-    return {"dir": env.choose_directory("Выберите папку для готовых файлов")}
+    return {"dir": env.choose_directory(i18n.t("dlg.choose_folder"))}
 
 
 @app.get("/api/settings")

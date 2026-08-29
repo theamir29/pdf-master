@@ -26,6 +26,8 @@ python3 -m venv venv
 | `app/ops.py` | Every PDF operation. Each one is a plain function: `(files, options) -> [result paths]` |
 | `app/main.py` | HTTP API: upload, run a tool, preview, thumbnails, settings, history |
 | `app/config.py` | Settings, task history, temporary folders |
+| `app/i18n.py` | Server-side translations: error messages, output file names, tool names |
+| `static/i18n.js` | Interface dictionary — every string the user sees |
 | `static/app.js` | The whole interface: tool catalogue, option panels, preview, page editors |
 | `static/style.css` | Styling, dark and light themes |
 
@@ -46,7 +48,13 @@ def my_tool(files: list[Path], opt: dict) -> list[Path]:
 3. **Describe it in `static/app.js`**, inside the `TOOLS` object:
 
 ```js
-my_tool: { n: "Display name", d: "What it does", ic: "#6c5ce7", accept: PDF_ACCEPT },
+my_tool: { ic: "#6c5ce7", accept: PDF_ACCEPT },
+```
+
+   …and add its name and description to **both language blocks** in `static/i18n.js`:
+
+```js
+"tool.my_tool.n": "Display name", "tool.my_tool.d": "What it does",
 ```
 
 4. **Draw an icon** — add an SVG path to the `I` object under the same key. Use a 24×24 viewBox, outlines only (`fill="none"`), stroke width 1.7.
@@ -61,7 +69,8 @@ The preview wires itself up automatically. If the operation is fast (under a cou
 
 - **No network access.** The app must work with the internet switched off. A pull request that adds an outbound request will not be merged.
 - **Stay cross-platform.** Get program paths from `app/env.py` only — never hard-code `/Applications/...` or `C:\Program Files\...` elsewhere.
-- **Error messages in plain language.** Not "Errno 2", but "Ghostscript was not found, install it with…". Messages are currently written in Russian; if you don't speak it, write them in English and note that in the PR — a maintainer will translate.
+- **No hard-coded user-visible text.** Every string the user reads goes through `t("key")` in the frontend or `app/i18n.py` on the server, with both an English and a Russian version.
+- **Error messages in plain language.** Not "Errno 2", but "Ghostscript was not found, install it with…".
 - **Comments explain *why*,** not what the line does.
 
 ## Before submitting
@@ -73,14 +82,15 @@ The preview wires itself up automatically. If the operation is fast (under a cou
 
 Manually run the tools your change touches and confirm the preview shows the correct result.
 
-## Translating the interface
+## Adding a language
 
-This is the most valuable contribution right now. All user-facing strings live in two places:
+The app ships with English and Russian. A third one takes two files:
 
-- `static/app.js` — the `TOOLS` object (tool names and descriptions), option labels inside `buildOptions`, and the various UI strings
-- `static/index.html` — the sidebar, modal windows and the settings tabs
+1. `static/i18n.js` — copy the whole `en: { … }` block, rename it to your language code and translate the values. Static markup is translated automatically through `data-i18n` attributes.
+2. `app/i18n.py` — add your language code to `LANGS` and a column to each dictionary: error messages, output file name parts and tool names.
+3. `static/app.js` — add the language to the selector in `renderSettings`.
 
-A pull request that extracts these into a simple dictionary and adds an English locale would be merged happily.
+Anything you leave untranslated falls back to Russian, so a partial translation still works.
 
 ## Reporting a bug
 
