@@ -4,7 +4,6 @@
   --border: #2c2f3d; --text: #e9eaf0; --muted: #9aa0b4;
   --accent: #6c5ce7; --accent2: #8e7bff; --accent-soft: rgba(108, 92, 231, .16);
   --ok: #2ecc71; --err: #ff6b6b; --warn: #f7b731;
-  --ok-soft: #182c27;
   --shadow: 0 8px 28px rgba(0, 0, 0, .45);
   --paper: #ffffff;
   --r: 14px;
@@ -12,7 +11,7 @@
 body.light {
   --bg: #f4f5fa; --bg2: #ffffff; --card: #ffffff; --card2: #eef0f7;
   --border: #dfe2ec; --text: #23252e; --muted: #6b7185;
-  --accent-soft: rgba(108, 92, 231, .12); --ok-soft: #e7f9ee;
+  --accent-soft: rgba(108, 92, 231, .12);
   --shadow: 0 8px 24px rgba(40, 44, 80, .12);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -54,11 +53,10 @@ input, textarea, pre, .path-line, .dep-path, .dep-cmd { user-select: text; }
 .sidebar-foot { margin-top: auto; padding: 12px 10px 0; color: var(--muted); font-size: 11.5px; }
 .sidebar-foot b { color: var(--text); }
 .offline-badge {
-  display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
-  background: var(--ok-soft); color: var(--ok); border-radius: 20px;
+  display: inline-block; margin-top: 8px;
+  background: rgba(46, 204, 113, .12); color: var(--ok); border-radius: 20px;
   padding: 4px 10px; font-size: 11px; font-weight: 600;
 }
-.offline-badge svg { width: 13px; height: 13px; flex-shrink: 0; }
 
 /* ───── Контент ───── */
 #content { flex: 1; overflow-y: auto; padding: 26px 30px 40px; }
