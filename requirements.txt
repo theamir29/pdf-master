@@ -34,3 +34,6 @@ pywebview>=5.0
 # Только macOS: имя и иконка приложения в системе
 pyobjc-core>=10.0; sys_platform == "darwin"
 pyobjc-framework-Cocoa>=10.0; sys_platform == "darwin"
+
+# Только Windows: движок окна WebView2
+pythonnet>=3.0.3; sys_platform == "win32"
