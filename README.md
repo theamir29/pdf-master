@@ -1,122 +1,122 @@
-# PDF Мастер — офлайн-альтернатива iLovePDF для macOS и Windows
+# PDF Master — an offline iLovePDF alternative for macOS and Windows
 
-**30 инструментов для работы с PDF, которые работают прямо на вашем компьютере. Без интернета, без загрузки файлов на чужие серверы, без подписки и без лимитов.**
+**30 PDF tools that run entirely on your own computer. No internet, no uploads to someone else's server, no subscription, no limits.**
 
-Объединить, разделить, сжать, распознать текст (OCR), конвертировать в Word/Excel/PowerPoint/JPG, поставить водяной знак и подпись, зашифровать паролем, безвозвратно скрыть данные — всё это бесплатно и полностью локально.
+Merge, split, compress, OCR scanned documents, convert to and from Word, Excel, PowerPoint, JPG and Markdown, add watermarks and signatures, encrypt with a password, permanently redact sensitive data — all free and fully local.
 
-[![Лицензия MIT](https://img.shields.io/badge/license-MIT-6c5ce7)](LICENSE)
-[![macOS](https://img.shields.io/badge/macOS-поддерживается-000000?logo=apple)](#установка-на-macos)
-[![Windows](https://img.shields.io/badge/Windows-поддерживается-0078D6?logo=windows)](#установка-на-windows)
+[![License: MIT](https://img.shields.io/badge/license-MIT-6c5ce7)](LICENSE)
+[![macOS](https://img.shields.io/badge/macOS-supported-000000?logo=apple)](#install-on-macos)
+[![Windows](https://img.shields.io/badge/Windows-supported-0078D6?logo=windows)](#install-on-windows)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://python.org)
-[![Работает офлайн](https://img.shields.io/badge/интернет-не%20нужен-2ecc71)](#приватность)
+[![Works offline](https://img.shields.io/badge/internet-not%20required-2ecc71)](#privacy)
 
-**Язык:** **Русский** · [English](README.en.md)
+> **Note:** the application interface itself is currently in Russian. Translating it is the most wanted contribution right now — see [Contributing](#contributing).
 
 ---
 
-## Зачем это нужно
+## Why this exists
 
-Онлайн-сервисы вроде iLovePDF, Smallpdf и PDF24 удобны, но у них три проблемы:
+Online services like iLovePDF, Smallpdf and PDF24 are convenient, but they come with three problems:
 
-1. **Ваши документы уходят на чужой сервер.** Договоры, паспорта, медицинские выписки, отчёты — всё это загружается в чужое облако.
-2. **Подписка.** За снятие лимитов просят деньги каждый месяц — а инструменты те же самые.
-3. **Ограничения.** Размер файла, число задач в день, водяные знаки на результате.
+1. **Your documents go to someone else's server.** Contracts, passports, medical records, financial reports — all uploaded to a cloud you don't control.
+2. **Subscriptions.** You pay every month to lift limits on tools that are otherwise identical.
+3. **Restrictions.** File size caps, a few tasks per day, watermarks stamped on your output.
 
-**PDF Мастер решает все три.** Это обычное настольное приложение: файлы не покидают компьютер, платить не за что, ограничений нет. Интернет не нужен вообще — можно работать в самолёте.
+**PDF Master solves all three.** It is an ordinary desktop application: your files never leave the machine, there is nothing to pay for, and there are no limits. It doesn't need an internet connection at all — you can work on a plane.
 
-## Как выглядит
+## What it looks like
 
-Каждый инструмент показывает **живой предпросмотр результата** ещё до нажатия кнопки: слева настройки, справа — то, что получится. Меняете угол водяного знака — картинка справа сразу обновляется. Переключатель «Было / Стало» сравнивает с оригиналом, а полоска миниатюр внизу — это все страницы будущего документа.
+Every tool shows a **live preview of the result** before you commit to anything: settings on the left, the actual output on the right. Change the watermark angle and the preview updates immediately. A **Before / After** toggle compares against the original, and the thumbnail strip at the bottom shows every page of the document you are about to get.
 
-![Рабочее окно: настройки слева, живой предпросмотр справа](docs/03-watermark.png)
+![Workspace: settings on the left, live preview on the right](docs/03-watermark.png)
 
-<p align="center"><i>Водяной знак: меняете настройку — результат справа обновляется сам</i></p>
+<p align="center"><i>Watermark tool: change a setting and the result on the right refreshes on its own</i></p>
 
-![Каталог инструментов](docs/02-tools.png)
+![Tool catalogue](docs/02-tools.png)
 
-<p align="center"><i>30 инструментов, разложенных по категориям</i></p>
+<p align="center"><i>30 tools grouped by category</i></p>
 
 <details>
-<summary>Ещё скриншоты: организация страниц и сжатие</summary>
+<summary>More screenshots: page organiser and compression</summary>
 
-![Организовать PDF — страницы перетаскиваются мышью](docs/04-organize.png)
+![Organise PDF — drag pages with the mouse](docs/04-organize.png)
 
-![Сжатие PDF — сразу видно, насколько уменьшится файл](docs/05-compress.png)
+![Compress PDF — see exactly how much smaller the file gets](docs/05-compress.png)
 
 </details>
 
 ---
 
-## Все 30 инструментов
+## All 30 tools
 
-### Организовать PDF
-| Инструмент | Что делает |
+### Organise PDF
+| Tool | What it does |
 |---|---|
-| **Объединить PDF** | Склеивает несколько файлов в один, порядок меняется перетаскиванием |
-| **Разделить PDF** | По диапазонам, каждые N страниц или извлечь нужные |
-| **Удалить страницы** | Убирает лишние страницы по номерам |
-| **Организовать PDF** | Визуальный редактор: перетащить, повернуть, удалить страницы мышью |
+| **Merge PDF** | Combines several files into one; reorder them by dragging |
+| **Split PDF** | By page ranges, every N pages, or extract only the pages you need |
+| **Remove pages** | Deletes pages by number |
+| **Organise PDF** | Visual editor: drag, rotate and delete pages with the mouse |
 
-### Оптимизация
-| Инструмент | Что делает |
+### Optimise
+| Tool | What it does |
 |---|---|
-| **Сжатие PDF** | Три уровня, показывает насколько уменьшится файл ещё до сохранения |
-| **Восстановить PDF** | Чинит повреждённые файлы, которые не открываются |
-| **OCR (распознавание текста)** | Делает скан искомым и копируемым. Русский, английский и ещё 100+ языков |
-| **Свести PDF** | Вжигает формы и аннотации в страницы |
+| **Compress PDF** | Three levels; shows how much smaller the file becomes before you save it |
+| **Repair PDF** | Fixes damaged files that refuse to open |
+| **OCR** | Makes scans searchable and selectable. Russian, English and 100+ other languages |
+| **Flatten PDF** | Bakes form fields and annotations into the page content |
 
-### Конвертировать в PDF
-| Инструмент | Что делает |
+### Convert to PDF
+| Tool | What it does |
 |---|---|
-| **Изображение в PDF** | JPG, PNG, HEIC (с iPhone), TIFF, WebP. Размер страницы и поля настраиваются |
-| **Office в PDF** | Word, Excel, PowerPoint, OpenDocument |
-| **HTML в PDF** | Локальный HTML-файл или целый сайт по адресу |
+| **Images to PDF** | JPG, PNG, HEIC (from iPhone), TIFF, WebP. Page size and margins are configurable |
+| **Office to PDF** | Word, Excel, PowerPoint, OpenDocument |
+| **HTML to PDF** | A local HTML file or an entire website by URL |
 
-### Конвертировать из PDF
-| Инструмент | Что делает |
+### Convert from PDF
+| Tool | What it does |
 |---|---|
-| **PDF в JPG/PNG** | Страницы в картинки, качество до 300 DPI |
-| **PDF в Word** | Редактируемый DOCX с сохранением вёрстки |
-| **PDF в Excel** | Вытаскивает таблицы в XLSX |
-| **PDF в PowerPoint** | Каждая страница — отдельный слайд |
-| **PDF в PDF/A** | Архивный формат ISO (1b, 2b, 3b) |
-| **PDF в текст** | Весь текст в TXT |
-| **PDF в Markdown** | Текст со структурой — для заметок и работы с ИИ |
-| **Извлечь изображения** | Достаёт все картинки, встроенные в документ |
+| **PDF to JPG/PNG** | Pages as images, up to 300 DPI |
+| **PDF to Word** | Editable DOCX with the layout preserved |
+| **PDF to Excel** | Extracts tables into XLSX |
+| **PDF to PowerPoint** | One slide per page |
+| **PDF to PDF/A** | ISO archival format (1b, 2b, 3b) |
+| **PDF to text** | All text as TXT |
+| **PDF to Markdown** | Structured text — handy for notes and for feeding documents to an LLM |
+| **Extract images** | Pulls out every image embedded in the document |
 
-### Редактировать
-| Инструмент | Что делает |
+### Edit
+| Tool | What it does |
 |---|---|
-| **Повернуть PDF** | 90/180/270°, ко всем, чётным, нечётным или выбранным страницам |
-| **Номера страниц** | 9 положений, 5 шрифтов, свой формат, пропуск обложки, зеркальные развороты |
-| **Водяной знак** | Текст или картинка, любой угол 0–360°, прозрачность, мозаика, слой над или под текстом |
-| **Обрезка PDF** | Рамкой мышью, с предпросмотром |
-| **Редактировать PDF** | Добавить текст, картинки, рамки, овалы, выделение, замазку |
-| **Метаданные** | Название, автор, тема, ключевые слова |
+| **Rotate PDF** | 90/180/270°, applied to all, odd, even or selected pages |
+| **Page numbers** | 9 positions, 5 fonts, custom format, skip the cover, mirrored for facing pages |
+| **Watermark** | Text or image, any angle from 0 to 360°, opacity, mosaic tiling, above or below the content |
+| **Crop PDF** | Draw a frame with the mouse and preview the crop |
+| **Edit PDF** | Add text, images, rectangles, ellipses, highlights and white-out boxes |
+| **Metadata** | Title, author, subject, keywords |
 
-### Защита
-| Инструмент | Что делает |
+### Protect
+| Tool | What it does |
 |---|---|
-| **Защитить PDF** | Пароль и шифрование **AES-256**, права на печать и копирование |
-| **Разблокировать PDF** | Снимает пароль (если вы его знаете) |
-| **Подписать PDF** | Подпись мышью, печатным шрифтом или картинкой — ставится куда угодно |
-| **Скрыть данные (редактирование)** | **Безвозвратно** удаляет текст из файла, а не закрашивает сверху |
-| **Сравнение PDF** | Отчёт с отличиями двух версий документа |
+| **Protect PDF** | Password and **AES-256** encryption, with printing and copying permissions |
+| **Unlock PDF** | Removes a password you already know |
+| **Sign PDF** | Draw a signature, type it, or upload an image; place it anywhere |
+| **Redact** | **Permanently** removes text from the file instead of painting a black box over it |
+| **Compare PDFs** | Produces a report highlighting the differences between two versions |
 
 ---
 
-## Установка на macOS
+## Install on macOS
 
-Одна команда в Терминале:
+One command in Terminal:
 
 ```bash
 git clone https://github.com/theamir29/pdf-master.git && cd pdf-master && bash scripts/install_macos.sh
 ```
 
-Скрипт сам поставит всё нужное (Homebrew должен быть установлен) и создаст приложение **«PDF Мастер»** в папке «Программы» — дальше запускайте его из Launchpad как обычную программу.
+The script installs everything that is needed (Homebrew must already be present) and creates a **PDF Мастер** application in your Applications folder — from then on you launch it from Launchpad like any other app.
 
 <details>
-<summary>Если хочется вручную</summary>
+<summary>Manual installation</summary>
 
 ```bash
 brew install ghostscript tesseract tesseract-lang qpdf
@@ -127,9 +127,9 @@ python3 -m venv venv
 ```
 </details>
 
-## Установка на Windows
+## Install on Windows
 
-В PowerShell:
+In PowerShell:
 
 ```powershell
 git clone https://github.com/theamir29/pdf-master.git
@@ -137,10 +137,10 @@ cd pdf-master
 powershell -ExecutionPolicy Bypass -File scripts\install_windows.ps1
 ```
 
-Скрипт поставит Python и движки через `winget`, а затем создаст ярлык **«PDF Мастер»** на рабочем столе и в меню «Пуск».
+The script installs Python and the required engines through `winget`, then creates a **PDF Мастер** shortcut on your Desktop and in the Start menu.
 
 <details>
-<summary>Если хочется вручную</summary>
+<summary>Manual installation</summary>
 
 ```powershell
 winget install ArtifexSoftware.GhostScript
@@ -152,7 +152,7 @@ python -m venv venv
 ```
 </details>
 
-## Установка на Linux
+## Install on Linux
 
 ```bash
 sudo apt install ghostscript tesseract-ocr tesseract-ocr-rus libreoffice qpdf
@@ -162,87 +162,81 @@ python3 -m venv venv && ./venv/bin/pip install -r requirements.txt
 
 ---
 
-## Что должно быть установлено
+## External components
 
-Приложение не тащит с собой полтора гигабайта — оно использует проверенные программы с открытым кодом. Вкладка **Настройки → Компоненты** показывает, что найдено, а что нет, и даёт готовую команду установки.
+The app doesn't bundle a gigabyte and a half of binaries — it uses well-established open-source programs instead. The **Settings → Components** tab shows what was found, what wasn't, and gives you a ready-to-paste install command.
 
-| Компонент | Для чего | Без него |
+| Component | Used for | Without it |
 |---|---|---|
-| **Ghostscript** | Сжатие PDF, формат PDF/A | Работают остальные 28 инструментов |
-| **Tesseract OCR** | Распознавание текста в сканах | Не работает только OCR |
-| **LibreOffice** | Office → PDF | Не работает конвертация Word/Excel/PowerPoint |
-| **Chrome или Edge** | HTML → PDF | Не работает только этот инструмент |
+| **Ghostscript** | PDF compression, PDF/A | The other 28 tools still work |
+| **Tesseract OCR** | Text recognition in scans | Only OCR is unavailable |
+| **LibreOffice** | Office → PDF | Only Word/Excel/PowerPoint conversion is unavailable |
+| **Chrome or Edge** | HTML → PDF | Only that one tool is unavailable |
 
-Ни один компонент не обязателен: чего нет — тот инструмент вежливо сообщит, что установить, остальные работают.
+None of them is mandatory: a tool whose engine is missing politely tells you what to install, and everything else keeps working.
 
 ---
 
-## Приватность
+## Privacy
 
-- Сервер поднимается на `127.0.0.1` — он доступен только вашему компьютеру и никому в сети.
-- Ни один файл никуда не отправляется. В коде нет ни одного запроса в интернет.
-- Проверить легко: отключите Wi-Fi — всё продолжит работать.
-- Загруженные файлы лежат во временной папке и удаляются через сутки.
-- Готовые файлы — в папке, которую вы выбрали (по умолчанию `Загрузки/PDF Master`).
+- The server binds to `127.0.0.1` — it is reachable only from your own machine, never from the network.
+- No file is ever transmitted anywhere. There is not a single outbound network request in the codebase.
+- Easy to verify: turn off Wi-Fi and everything keeps working.
+- Uploaded files live in a temporary folder and are deleted after 24 hours.
+- Finished files go to the folder you choose (`Downloads/PDF Master` by default).
 
-## Как устроено
+## How it works
 
-| Слой | Технологии |
+| Layer | Technology |
 |---|---|
-| Интерфейс | HTML, CSS, JavaScript без фреймворков — грузится мгновенно |
-| Окно приложения | [pywebview](https://pywebview.flowrl.com) (WebKit на macOS, WebView2 на Windows) |
-| Сервер | [FastAPI](https://fastapi.tiangolo.com) + Uvicorn, только на localhost |
-| PDF | [PyMuPDF](https://pymupdf.readthedocs.io), [pikepdf](https://pikepdf.readthedocs.io), Ghostscript |
-| Конвертация | pdf2docx, pdfplumber, python-pptx, img2pdf, LibreOffice |
+| Interface | Plain HTML, CSS and JavaScript — no framework, loads instantly |
+| App window | [pywebview](https://pywebview.flowrl.com) (WebKit on macOS, WebView2 on Windows) |
+| Server | [FastAPI](https://fastapi.tiangolo.com) + Uvicorn, localhost only |
+| PDF core | [PyMuPDF](https://pymupdf.readthedocs.io), [pikepdf](https://pikepdf.readthedocs.io), Ghostscript |
+| Conversion | pdf2docx, pdfplumber, python-pptx, img2pdf, LibreOffice |
 | OCR | [OCRmyPDF](https://ocrmypdf.readthedocs.io) + Tesseract |
 
 ```
-app/env.py     — поиск движков и шрифтов, действия ОС (macOS / Windows / Linux)
-app/ops.py     — все 30 операций над PDF
-app/main.py    — HTTP API, включая предпросмотр результата
-app/config.py  — настройки, история задач, папки
-static/        — интерфейс
-desktop.py     — запуск окна
+app/env.py     — locates engines and fonts, performs OS actions (macOS / Windows / Linux)
+app/ops.py     — all 30 PDF operations
+app/main.py    — HTTP API, including the result preview
+app/config.py  — settings, task history, folders
+static/        — the interface
+desktop.py     — launches the window
 ```
 
-Добавить свой инструмент просто: пишете функцию в `app/ops.py`, регистрируете её в словаре `TOOLS`, добавляете описание в `TOOLS` внутри `static/app.js`. Предпросмотр заработает сам.
+Adding your own tool is straightforward: write a function in `app/ops.py`, register it in the `TOOLS` dictionary, and describe it in the `TOOLS` object inside `static/app.js`. The preview will start working on its own.
 
-## Частые вопросы
+## FAQ
 
-**Это правда бесплатно?** Да, лицензия MIT. Можно пользоваться, изменять и распространять, в том числе в компании.
+**Is it really free?** Yes, MIT licensed. Use it, modify it and redistribute it, including inside a company.
 
-**Файлы точно никуда не уходят?** Да. Код открыт — можно проверить. В нём нет сетевых запросов наружу.
+**Are my files really never uploaded?** Yes. The source is open, so you can check — there are no outbound requests in it.
 
-**Чем отличается от iLovePDF Desktop?** Тем же набором инструментов, но без подписки и без отправки файлов в облако. Плюс живой предпросмотр результата у каждого инструмента, произвольный угол водяного знака и конвертация PDF в Markdown — этого в оригинале нет.
+**How is this different from iLovePDF Desktop?** Same set of tools, without the subscription and without sending files to a cloud. On top of that: a live result preview in every tool, arbitrary watermark angles, and PDF-to-Markdown conversion, none of which the original has.
 
-**Установка сложная?** Одна команда. Дальше — обычный значок в Launchpad или на рабочем столе.
+**Is installation complicated?** One command. After that it's a normal icon in Launchpad or on your Desktop.
 
-**Работает на Apple Silicon (M1–M4)?** Да, и на Intel-маках тоже.
+**Does it run on Apple Silicon (M1–M4)?** Yes, and on Intel Macs too.
 
-**Можно перевести интерфейс?** Пока он на русском. Строки лежат прямо в `static/app.js` — pull request с переводом будет очень кстати.
+**The interface is in Russian — can I change that?** Not yet. All strings live directly in `static/app.js`, so a translation pull request would be extremely welcome.
 
-## Помощь проекту
+## Contributing
 
-Нашли ошибку или хотите инструмент, которого нет — открывайте [issue](https://github.com/theamir29/pdf-master/issues) или присылайте pull request. Подробности в [CONTRIBUTING.md](CONTRIBUTING.md).
+Found a bug, or want a tool that isn't there yet? Open an [issue](https://github.com/theamir29/pdf-master/issues) or send a pull request. Details in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Что пригодилось бы в первую очередь:
+Especially useful right now:
 
-- Перевод интерфейса на английский и другие языки
-- Пакетная обработка целой папки
-- Сжатие до заданного размера («уложись в 5 МБ»)
-- Заполнение форм PDF
-- Готовые установщики (.dmg и .exe)
+- Translating the interface into English and other languages
+- Batch processing of an entire folder
+- Compressing to a target size ("fit into 5 MB")
+- PDF form filling
+- Prebuilt installers (`.dmg` and `.exe`)
 
-## Лицензия
+## License
 
-[MIT](LICENSE) — делайте что хотите, только сохраните упоминание авторства.
+[MIT](LICENSE) — do what you like, just keep the attribution notice.
 
 ---
 
-### In English
-
-**PDF Master** is a free, open-source desktop PDF toolkit with **30 tools** — merge, split, compress, OCR, convert to and from Word/Excel/PowerPoint/JPG/Markdown, watermark, page numbers, crop, edit, sign, AES-256 password protection, true redaction and document comparison. Everything runs locally: no uploads, no subscription, no limits, no internet connection required.
-
-**→ [Full documentation in English](README.en.md)**
-
-**Keywords:** ilovepdf alternative, smallpdf alternative, adobe acrobat alternative, pdf24 alternative, offline pdf editor, free pdf tools, open source pdf software, pdf merge split compress, pdf ocr russian, pdf to word converter, pdf to markdown, local pdf toolkit, privacy-friendly pdf app, no subscription pdf editor, macos pdf app, windows pdf app, redact pdf permanently, aes-256 pdf encryption.
+**Keywords:** ilovepdf alternative, smallpdf alternative, adobe acrobat alternative, pdf24 alternative, offline pdf editor, free pdf tools, open source pdf software, pdf merge split compress, pdf ocr russian, pdf to word converter, pdf to excel, pdf to markdown, local pdf toolkit, privacy-friendly pdf app, no subscription pdf editor, macos pdf app, windows pdf app, desktop pdf toolkit, self-hosted pdf tools, redact pdf permanently, aes-256 pdf encryption.

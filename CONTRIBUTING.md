@@ -1,10 +1,8 @@
-# Как помочь проекту
+# Contributing
 
-Спасибо за интерес! Проект живёт на энтузиазме, и любая помощь полезна.
+Thanks for your interest! This project runs on enthusiasm, and any help is welcome.
 
-**Язык:** **Русский** · [English](CONTRIBUTING.en.md)
-
-## С чего начать
+## Getting started
 
 ```bash
 git clone https://github.com/theamir29/pdf-master.git
@@ -12,77 +10,78 @@ cd pdf-master
 python3 -m venv venv
 ./venv/bin/pip install -r requirements.txt
 
-# запуск с автоперезагрузкой при правке кода
+# run with auto-reload while you edit
 ./venv/bin/uvicorn app.main:app --reload --port 8765
-# откройте http://127.0.0.1:8765
+# open http://127.0.0.1:8765
 
-# или обычное окно приложения
+# or launch the normal app window
 ./venv/bin/python desktop.py
 ```
 
-## Как устроен код
+## How the code is organised
 
-| Файл | За что отвечает |
+| File | Responsibility |
 |---|---|
-| `app/env.py` | Поиск Ghostscript, Tesseract, LibreOffice, браузера и шрифтов на macOS, Windows и Linux. Открытие папок и файлов средствами системы |
-| `app/ops.py` | Все операции над PDF. Каждая — обычная функция `(files, options) -> [пути к результату]` |
-| `app/main.py` | HTTP API: загрузка, запуск инструмента, предпросмотр, миниатюры, настройки, история |
-| `app/config.py` | Настройки, история задач, временные папки |
-| `static/app.js` | Весь интерфейс: каталог инструментов, панели настроек, предпросмотр, редакторы страниц |
-| `static/style.css` | Оформление, тёмная и светлая темы |
+| `app/env.py` | Locates Ghostscript, Tesseract, LibreOffice, a browser and system fonts on macOS, Windows and Linux. Opens files and folders through the OS |
+| `app/ops.py` | Every PDF operation. Each one is a plain function: `(files, options) -> [result paths]` |
+| `app/main.py` | HTTP API: upload, run a tool, preview, thumbnails, settings, history |
+| `app/config.py` | Settings, task history, temporary folders |
+| `static/app.js` | The whole interface: tool catalogue, option panels, preview, page editors |
+| `static/style.css` | Styling, dark and light themes |
 
-## Добавить новый инструмент
+## Adding a new tool
 
-1. **Функция в `app/ops.py`:**
+1. **Write the function in `app/ops.py`:**
 
 ```python
 def my_tool(files: list[Path], opt: dict) -> list[Path]:
-    """Короткое описание того, что делает инструмент."""
+    """One line describing what the tool does."""
     doc = pymupdf.open(str(files[0]))
-    # ... работа с документом ...
-    return [_save(doc, _out(f"{files[0].stem}_готово.pdf"))]
+    # ... work with the document ...
+    return [_save(doc, _out(f"{files[0].stem}_result.pdf"))]
 ```
 
-2. **Зарегистрируйте её** в словаре `TOOLS` в конце того же файла.
+2. **Register it** in the `TOOLS` dictionary at the bottom of the same file.
 
-3. **Описание в `static/app.js`** — в объекте `TOOLS`:
+3. **Describe it in `static/app.js`**, inside the `TOOLS` object:
 
 ```js
-my_tool: { n: "Моё название", d: "Что делает", ic: "#6c5ce7", accept: PDF_ACCEPT },
+my_tool: { n: "Display name", d: "What it does", ic: "#6c5ce7", accept: PDF_ACCEPT },
 ```
 
-4. **Иконка** — добавьте SVG-путь в объект `I` под тем же ключом. Рисуйте в системе координат 24×24, только контуры (`fill="none"`), толщина линии 1.7.
+4. **Draw an icon** — add an SVG path to the `I` object under the same key. Use a 24×24 viewBox, outlines only (`fill="none"`), stroke width 1.7.
 
-5. **Настройки** (если нужны) — ветка `case "my_tool":` в функции `buildOptions`.
+5. **Add options** (if the tool needs any) — a `case "my_tool":` branch in `buildOptions`.
 
-6. **Категория** — добавьте ключ в массив `CATS`.
+6. **Pick a category** — add the key to the `CATS` array.
 
-Предпросмотр подключится сам. Если операция быстрая (меньше пары секунд) — впишите её в `AUTO_PREVIEW`, если долгая — в `HEAVY_PREVIEW`, тогда предпросмотр будет запускаться по кнопке.
+The preview wires itself up automatically. If the operation is fast (under a couple of seconds) list it in `AUTO_PREVIEW`; if it is slow, list it in `HEAVY_PREVIEW` so the preview runs on an explicit button press instead.
 
-## Правила
+## Ground rules
 
-- **Никакой сети.** Программа обязана работать с выключенным интернетом. Pull request, добавляющий запрос наружу, принят не будет.
-- **Кроссплатформенность.** Пути к программам берите только из `app/env.py`, не пишите `/Applications/...` прямо в коде.
-- **Сообщения об ошибках — человеческим языком** и на русском: не «Errno 2», а «Не найден Ghostscript, установите его командой…».
-- **Комментарии** объясняют «почему так», а не «что делает строка».
+- **No network access.** The app must work with the internet switched off. A pull request that adds an outbound request will not be merged.
+- **Stay cross-platform.** Get program paths from `app/env.py` only — never hard-code `/Applications/...` or `C:\Program Files\...` elsewhere.
+- **Error messages in plain language.** Not "Errno 2", but "Ghostscript was not found, install it with…". Messages are currently written in Russian; if you don't speak it, write them in English and note that in the PR — a maintainer will translate.
+- **Comments explain *why*,** not what the line does.
 
-## Проверка перед отправкой
+## Before submitting
 
 ```bash
-# все инструменты и предпросмотр
-./venv/bin/python -c "from app import ops, env, main; print('импорт ок,', len(ops.TOOLS), 'инструментов')"
+# imports and tool registry
+./venv/bin/python -c "from app import ops, env, main; print('imports ok,', len(ops.TOOLS), 'tools')"
 ```
 
-Прогоните вручную те инструменты, которых касались правки, и убедитесь, что предпросмотр показывает верный результат.
+Manually run the tools your change touches and confirm the preview shows the correct result.
 
-## Что пригодилось бы в первую очередь
+## Translating the interface
 
-- Перевод интерфейса на английский и другие языки
-- Пакетная обработка целой папки
-- Сжатие до заданного размера («уложись в 5 МБ»)
-- Заполнение форм PDF
-- Сборка готовых установщиков (.dmg и .exe)
+This is the most valuable contribution right now. All user-facing strings live in two places:
 
-## Сообщить об ошибке
+- `static/app.js` — the `TOOLS` object (tool names and descriptions), option labels inside `buildOptions`, and the various UI strings
+- `static/index.html` — the sidebar, modal windows and the settings tabs
 
-Откройте [issue](https://github.com/theamir29/pdf-master/issues) и укажите: систему (macOS/Windows и версия), инструмент, что ожидали, что получилось. Содержимое вкладки **Настройки → Компоненты** тоже очень помогает.
+A pull request that extracts these into a simple dictionary and adds an English locale would be merged happily.
+
+## Reporting a bug
+
+Open an [issue](https://github.com/theamir29/pdf-master/issues) and include: your OS (macOS/Windows and version), which tool, what you expected and what happened instead. The contents of **Settings → Components** help a lot too.
