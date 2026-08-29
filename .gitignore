@@ -1,0 +1,27 @@
+# Окружение Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Собранное приложение (создаётся скриптом scripts/make_macos_app.sh)
+*.app/
+build/
+dist/
+
+# Системное
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Редакторы
+.idea/
+.vscode/
+*.swp
+
+# Личные файлы и результаты работы
+*.pdf
+!docs/**/*.pdf
+out/
+tmp/

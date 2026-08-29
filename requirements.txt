@@ -1,0 +1,36 @@
+# PDF Мастер — зависимости Python (всё работает офлайн)
+# Установка: pip install -r requirements.txt
+
+# Веб-сервер, который живёт только внутри вашего компьютера (127.0.0.1)
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+
+# Ядро работы с PDF
+pymupdf>=1.24            # чтение, отрисовка, редактирование, водяные знаки
+pymupdf4llm>=0.0.17      # PDF → Markdown
+pikepdf>=9.0             # шифрование AES-256, восстановление файлов
+pypdf>=5.0
+
+# Конвертация
+img2pdf>=0.5             # изображения → PDF без потери качества
+pdf2docx>=0.5.8          # PDF → Word
+pdfplumber>=0.11         # таблицы из PDF → Excel
+python-docx>=1.1
+python-pptx>=1.0
+openpyxl>=3.1
+reportlab>=4.0
+
+# Изображения
+pillow>=10.3
+pillow-heif>=0.16        # поддержка HEIC с iPhone
+
+# Распознавание текста (нужен установленный Tesseract)
+ocrmypdf>=16.0
+
+# Окно приложения
+pywebview>=5.0
+
+# Только macOS: имя и иконка приложения в системе
+pyobjc-core>=10.0; sys_platform == "darwin"
+pyobjc-framework-Cocoa>=10.0; sys_platform == "darwin"
